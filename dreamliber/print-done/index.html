@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thank you — Dreamliber</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/dreamliber/icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/dreamliber/style.css">
+<style>main{text-align:center;padding-top:80px}.btn{display:inline-flex;align-items:center;justify-content:center;min-width:240px;height:56px;border-radius:28px;background:var(--gold);color:#1C1A36;font-weight:600;text-decoration:none;margin-top:28px}</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="/dreamliber" style="justify-content:center">DREAMLIBER</a>
+  <h1 id="title">Thank you!</h1>
+  <p id="msg">Your book is on its way to the printer. Stripe will email your receipt.</p>
+  <a class="btn" id="back" href="dreamliber://print-done">Return to Dreamliber</a>
+</main>
+<script>
+  // Hand the result back to the app, which is waiting for this address.
+  var q = new URLSearchParams(location.search);
+  var status = q.get('status') === 'paid' ? 'paid' : 'canceled';
+  var target = 'dreamliber://print-done?status=' + status + '&order=' + encodeURIComponent(q.get('order') || '');
+  if (status !== 'paid') {
+    document.getElementById('title').textContent = 'Checkout canceled';
+    document.getElementById('msg').textContent = 'No payment was taken. You can order your hardcover anytime from the app.';
+  }
+  document.getElementById('back').href = target;
+  location.replace(target);
+</script>
+</body>
+</html>
