@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Our products — AAYHtech</title>
-<meta name="description" content="The apps AAYHtech designs, builds and runs.">
+<meta name="description" content="The apps and websites AAYHtech designs, builds and runs.">
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Newsreader:wght@400;500&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#0a0e14;color:#e7eef6;line-height:1.6;}
@@ -35,8 +35,23 @@ main{display:grid;gap:22px;padding-bottom:80px;}
 .book img{position:absolute;inset:0;width:100%;height:100%;border-radius:2px 4px 4px 2px;transform:translateZ(17px);}
 .book span::before{content:"";position:absolute;top:5px;bottom:5px;left:calc(100% - 21px);width:34px;background:repeating-linear-gradient(90deg,#F1E8D5 0 2px,#D8CCB2 2px 3px);transform:rotateY(90deg);}
 .book span::after{content:"";position:absolute;inset:0;border-radius:2px 4px 4px 2px;background:#10132E;transform:translateZ(-17px);}
+/* The Human Text: white page, ink text and yellow highlighter, like thehumantext.com. The whole card opens the site. */
+.human{position:relative;display:grid;grid-template-columns:1fr 340px;gap:40px;align-items:center;padding:52px;border-radius:20px;border:1px solid #E2E6ED;background:#F5F7FA;transition:border-color .15s;}
+.human:hover{border-color:#FFE15A;}
+.human h2{font-family:'Newsreader',Georgia,serif;font-weight:500;font-size:clamp(38px,5.4vw,52px);line-height:1.1;letter-spacing:-1px;color:#1A2233;margin-bottom:14px;}
+.human mark{background:linear-gradient(transparent 12%,#FFE15A 12% 92%,transparent 92%);color:inherit;}
+.human p{color:#4B566B;font-size:17px;max-width:480px;}
+.human .btn{display:inline-block;margin:26px 0 14px;padding:14px 26px;border-radius:11px;font-weight:700;background:#1A2233;color:#fff;}
+.human .btn::after{content:"";position:absolute;inset:0;z-index:1;border-radius:20px;}
+.human .where{font-size:15px;color:#5D687C;}
+.human .sample{background:#fff;border:1px solid #E2E6ED;border-radius:12px;box-shadow:0 14px 30px rgba(26,34,51,0.10);overflow:hidden;}
+.human .sample div{padding:20px 22px;}
+.human .sample div+div{border-top:1px solid #E2E6ED;}
+.human .sample b{display:block;font-size:14px;color:#1A2233;margin-bottom:6px;}
+.human .sample p{font-family:'Newsreader',Georgia,serif;font-size:19px;line-height:1.5;color:#1A2233;}
+.human .sample div:first-child p{color:#5D687C;}
 footer{text-align:center;padding:30px 0;border-top:1px solid #1e2a3a;color:#93a1b3;font-size:14px;}
-@media(max-width:700px){.intro{padding:44px 0 26px;}.dream{grid-template-columns:1fr;padding:34px 24px 40px;}}
+@media(max-width:700px){.intro{padding:44px 0 26px;}.dream,.human{grid-template-columns:1fr;padding:34px 24px 40px;}}
 @media(max-width:480px){nav img{height:34px;}.nav-links{gap:12px;font-size:14px;}.cta{padding:9px 11px;white-space:nowrap;}}
 @media(max-width:350px){nav img{height:26px;}.nav-links{gap:8px;font-size:13px;}.nav-products{white-space:nowrap;}.cta{padding:8px 9px;}}
 </style>
@@ -52,7 +67,7 @@ footer{text-align:center;padding:30px 0;border-top:1px solid #1e2a3a;color:#93a1
 </nav>
 <header class="intro">
 <h1>Our products</h1>
-<p>Apps we design, build and run ourselves.</p>
+<p>Apps and websites we design, build and run ourselves.</p>
 </header>
 <main>
 <section class="dream">
@@ -63,6 +78,18 @@ footer{text-align:center;padding:30px 0;border-top:1px solid #1e2a3a;color:#93a1
 <p class="stores">On the App Store and Google Play</p>
 </div>
 <div class="book"><span><img src="/dreamliber/cover.jpg" width="227" height="341" alt="A Dreamliber book cover: “The Electrician Who Met the President”, a story inspired by the dream of John Mark"></span></div>
+</section>
+<section class="human">
+<div>
+<h2>The <mark>Human</mark> Text</h2>
+<p>Paste an AI draft and get it back in natural, varied sentences. Your meaning, names and numbers stay put, and every changed word is highlighted.</p>
+<a href="https://thehumantext.com/" class="btn">Visit The Human Text</a>
+<p class="where">On the web, free to try</p>
+</div>
+<div class="sample" role="img" aria-label="Example: an AI draft and the rewritten version with changed words highlighted">
+<div><b>Your text</b><p>It is important to note that the meeting has been rescheduled to Friday.</p></div>
+<div><b>Humanized</b><p><mark>Just so you know,</mark> the meeting <mark>moved</mark> to Friday.</p></div>
+</div>
 </section>
 </main>
 </div>
