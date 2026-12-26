@@ -24,7 +24,10 @@
   var PLAY_URL = 'https://play.google.com/store/apps/details?id=com.aayhtech.dreamliber';
   var ua = navigator.userAgent;
   var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (IOS_LIVE && isIOS) location.replace(APP_STORE_URL);
+  // People coming from another page of this site (like /products) stay and see this page.
+  var fromOurSite = document.referrer.indexOf(location.origin + '/') === 0;
+  if (fromOurSite) {}
+  else if (IOS_LIVE && isIOS) location.replace(APP_STORE_URL);
   else if (ANDROID_LIVE && /Android/.test(ua)) location.replace(PLAY_URL);
 </script>
 <style>
