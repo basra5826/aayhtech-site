@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AAYHtech — Software & App Development</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#0a0e14;color:#e7eef6;line-height:1.6;}
@@ -27,14 +29,34 @@ h2{font-size:32px;font-weight:800;letter-spacing:-1px;margin-bottom:26px;}
 .card h3{font-size:20px;margin-bottom:8px;}
 .card p{color:#93a1b3;font-size:15px;}
 footer{text-align:center;padding:30px 0;border-top:1px solid #1e2a3a;color:#93a1b3;font-size:14px;}
-@media(max-width:700px){.grid{grid-template-columns:1fr;}}
+.nav-links{display:flex;align-items:center;gap:24px;}
+.nav-app{font-weight:600;}
+.nav-app:hover{color:#2dd4bf;}
+/* Dreamliber: uses the app's own night-and-gold colors */
+.dream{display:grid;grid-template-columns:1fr 280px;gap:40px;align-items:center;padding:52px;border-radius:20px;border:1px solid rgba(227,196,126,0.22);background:linear-gradient(165deg,#17152F 0%,#2A2550 58%,#4A4270 100%);}
+.dream h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:clamp(36px,5vw,50px);line-height:1.08;color:#F4EFE6;margin-bottom:16px;text-wrap:balance;}
+.dream p{color:#D6D0E4;font-size:17px;max-width:480px;margin-bottom:26px;}
+.dream-stores{display:flex;flex-wrap:wrap;gap:12px;}
+.dream .btn{margin:0;padding:14px 22px;background:#E3C47E;color:#1C1A36;}
+.dream-more{display:inline-block;margin-top:20px;color:#E3C47E;text-decoration:underline;text-underline-offset:4px;}
+.book{justify-self:center;perspective:1100px;filter:drop-shadow(0 22px 28px rgba(0,0,0,0.45));}
+.book span{display:block;position:relative;width:227px;height:341px;transform-style:preserve-3d;transform:rotateY(-26deg);}
+.book img{position:absolute;inset:0;width:100%;height:100%;border-radius:2px 4px 4px 2px;transform:translateZ(17px);}
+.book span::before{content:"";position:absolute;top:5px;bottom:5px;left:calc(100% - 21px);width:34px;background:repeating-linear-gradient(90deg,#F1E8D5 0 2px,#D8CCB2 2px 3px);transform:rotateY(90deg);}
+.book span::after{content:"";position:absolute;inset:0;border-radius:2px 4px 4px 2px;background:#10132E;transform:translateZ(-17px);}
+@media(max-width:700px){.grid{grid-template-columns:1fr;}.dream{grid-template-columns:1fr;padding:34px 24px 40px;}.dream .btn{flex:1 1 100%;text-align:center;}}
+@media(max-width:480px){nav img{height:34px;}.nav-links{gap:14px;font-size:15px;}.cta{padding:9px 13px;white-space:nowrap;}}
+@media(max-width:350px){.nav-app{display:none;}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <nav>
 <a href="#"><img src="logo-dark.svg" alt="AAYHtech"></a>
+<div class="nav-links">
+<a href="#dreamliber" class="nav-app">Dreamliber</a>
 <a href="mailto:ahmed@aayhtech.com" class="cta">Get in touch</a>
+</div>
 </nav>
 <div class="hero">
 <h1>We build apps that <span>ship</span>.</h1>
@@ -44,6 +66,21 @@ footer{text-align:center;padding:30px 0;border-top:1px solid #1e2a3a;color:#93a1
 </div>
 </div>
 <div class="wrap">
+<section id="dreamliber">
+<h2>Meet Dreamliber</h2>
+<div class="dream">
+<div>
+<h3>Your dream deserves to be a book.</h3>
+<p>Dreamliber is our own app. Write down last night's dream and it becomes a storybook with your name on the cover. Read it, keep it, or order it as a real hardcover.</p>
+<div class="dream-stores">
+<a href="https://apps.apple.com/app/id6835022817" class="btn">Get it on the App Store</a>
+<a href="https://play.google.com/store/apps/details?id=com.aayhtech.dreamliber" class="btn">Get it on Google Play</a>
+</div>
+<a href="/dreamliber" class="dream-more">More about Dreamliber</a>
+</div>
+<a href="/dreamliber" class="book"><span><img src="/dreamliber/cover.jpg" width="227" height="341" alt="A Dreamliber book cover: “The Electrician Who Met the President”, a story inspired by the dream of John Mark"></span></a>
+</div>
+</section>
 <section id="services">
 <h2>What we do</h2>
 <div class="grid">
