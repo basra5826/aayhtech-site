@@ -50,8 +50,19 @@ main{display:grid;gap:22px;padding-bottom:80px;}
 .human .sample b{display:block;font-size:14px;color:#1A2233;margin-bottom:6px;}
 .human .sample p{font-family:'Newsreader',Georgia,serif;font-size:19px;line-height:1.5;color:#1A2233;}
 .human .sample div:first-child p{color:#5D687C;}
+/* Private Friend: pale paper, blue ink and the red thread from the app. The whole card opens /private-friend. */
+@font-face{font-family:'El Messiri';src:url('/private-friend/el-messiri.ttf') format('truetype');font-weight:600;font-display:swap;}
+.friend{position:relative;display:grid;grid-template-columns:1fr 280px;gap:40px;align-items:center;padding:52px;border-radius:20px;border:1px solid #B4C8D3;background:#DCE8EE;overflow:hidden;transition:border-color .15s;}
+.friend:hover{border-color:#C8102E;}
+.friend h2{font-family:'El Messiri',Georgia,serif;font-weight:600;font-size:clamp(38px,5.4vw,52px);line-height:1.15;color:#16324A;margin-bottom:14px;}
+.friend p{color:#48606F;font-size:17px;max-width:480px;}
+.friend .btn{display:inline-block;margin:26px 0 14px;padding:14px 26px;border-radius:27px;font-weight:700;background:#16324A;color:#F5FAFC;}
+.friend .btn::after{content:"";position:absolute;inset:0;z-index:1;border-radius:20px;}
+.friend .where{font-size:15px;}
+.friend .tie{align-self:stretch;position:relative;min-height:260px;margin-top:-52px;overflow:hidden;}
+.friend .tie img{position:absolute;bottom:0;left:50%;width:195px;transform:translateX(-50%);}
 footer{text-align:center;padding:30px 0;border-top:1px solid #1e2a3a;color:#93a1b3;font-size:14px;}
-@media(max-width:700px){.intro{padding:44px 0 26px;}.dream,.human{grid-template-columns:1fr;padding:34px 24px 40px;}}
+@media(max-width:700px){.friend .tie{margin-top:0;}.intro{padding:44px 0 26px;}.dream,.human,.friend{grid-template-columns:1fr;padding:34px 24px 40px;}}
 @media(max-width:480px){nav img{height:34px;}.nav-links{gap:12px;font-size:14px;}.cta{padding:9px 11px;white-space:nowrap;}}
 @media(max-width:350px){nav img{height:26px;}.nav-links{gap:8px;font-size:13px;}.nav-products{white-space:nowrap;}.cta{padding:8px 9px;}}
 </style>
@@ -90,6 +101,15 @@ footer{text-align:center;padding:30px 0;border-top:1px solid #1e2a3a;color:#93a1
 <div><b>Your text</b><p>It is important to note that the meeting has been rescheduled to Friday.</p></div>
 <div><b>Humanized</b><p><mark>Just so you know,</mark> the meeting <mark>moved</mark> to Friday.</p></div>
 </div>
+</section>
+<section class="friend">
+<div>
+<h2>Private Friend</h2>
+<p>An AI friend that lives on your phone and remembers you. Your chats stay on the phone, and after one download it works without internet.</p>
+<a href="/private-friend" class="btn">See Private Friend</a>
+<p class="where">Coming to iPhone, for adults 18 and older</p>
+</div>
+<div class="tie"><img src="/private-friend/bow.png" width="195" height="570" alt=""></div>
 </section>
 </main>
 </div>
