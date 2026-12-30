@@ -20,32 +20,26 @@ let T = W[lang];
 const li = () => lang === 'ar' ? 1 : 0;
 const and = a => a.map(esc).join(T.and);
 
-/* ---------- birds ---------- */
-const COL = ['#ef3e5b', '#1c86d1', '#8a4fd0', '#0f9b8e', '#f06a1d', '#e052ab', '#4a5bd4', '#8a5a34'], HATS = 6;
-const hatArt = [
-  c => ['M38 16q4-14 10-12q-2 6 0 12z', 'M34 18q-6-12 4-16q2 8 6 4q4-8 8 0q-2 6-4 12z', 'M40 14q2-10 8-8q-2 4-2 8z', 'M40 14q14-16 22-8q-10 2-12 12z'].map(d => `<path d="${d}" fill="${COL[c]}"/>`)[c % 4],
-  () => '<path d="M28 20L46-14 62 17q-16-8-34 3z" fill="#fff"/><path d="M35 7l22-1M31 14l28-4" stroke="#e01e5a" stroke-width="4"/><circle cx="46" cy="-14" r="5" fill="#ffc72e"/>',
-  () => '<path d="M16 28Q20 2 44 5q22 2 23 18l20 2q-6 8-26 4-24-6-45-1z" fill="#2b1538"/><path d="M44 5q8 8 9 20" stroke="#fff" stroke-width="2" fill="none" opacity=".5"/>',
-  c => hatArt[0](c), 
-  () => '<path d="M30 14L10 2v22zM30 14L50 2v22z" fill="#e01e5a"/><circle cx="30" cy="13" r="5" fill="#ffc72e"/>',
-  () => '<path d="M14 40Q12 4 44 5q26 1 27 22" fill="none" stroke="#2b1538" stroke-width="6"/><rect x="8" y="32" width="15" height="22" rx="7" fill="#ffc72e" stroke="#2b1538" stroke-width="3"/>'
-];
-const bird = (c, o = {}) => { c = COL[c] ? c : 0; const h = o.crown && o.hat !== 3 ? -1 : o.hat || 0, f = COL[c], m = o.mood;
-  const eye = o.hat === 3 ? '<path d="M38 27h40v5q-3 12-12 12-8 0-10-10-2-2-4 0-3 8-8 8-6-2-6-10z" fill="#2b1538"/><path d="M60 31l6 0" stroke="#fff" stroke-width="2.5"/>' : m === 'lock' ? '<path d="M50 35q7 6 14 0" fill="none" stroke="#2b1538" stroke-width="3.5" stroke-linecap="round"/>' : m === 'flip' ? '<path d="M52 29l10 10m0-10l-10 10" stroke="#2b1538" stroke-width="3.5" stroke-linecap="round"/>' : '<circle cx="57" cy="34" r="9" fill="#fff"/><circle cx="60" cy="34" r="4.5" fill="#2b1538"/>';
-  return `<svg viewBox="0 0 84 92" aria-hidden="true" ${o.at || ''}>${h > 0 ? '' : hatArt[0](c)}<path d="M14 54L-2 74l22-4z" fill="${f}"/><path d="M34 78v11m14-11v11" stroke="#f79a0c" stroke-width="5" stroke-linecap="round"/><path d="M10 52C10 26 26 12 44 12s30 14 30 36-12 34-32 34S10 72 10 52z" fill="${f}"/><path d="M10 52c0 20 12 30 32 30 14 0 24-7 29-18-12 10-46 12-61-12z" fill="#000" opacity=".16"/><ellipse cx="50" cy="62" rx="17" ry="16" fill="#fff" opacity=".88"/><path d="${o.nose ? 'M71 35l44 6-44 8z' : 'M72 36l14 6-15 7z'}" fill="#ffb01f" stroke="#2b1538" stroke-width="1.5"/>${eye}<path d="${m === 'hop' ? 'M16 54Q2 30 6 14q22 12 26 38z' : 'M16 48q18-6 22 10-4 14-18 12-8-10-4-22z'}" fill="#000" opacity=".26"/>${h === -1 ? '<path d="M25 20l-4-24 14 11 9-17 9 17 14-11-3 22q-18-8-39 2z" fill="#ffd23c" stroke="#2b1538" stroke-width="2.5"/><circle cx="44" cy="8" r="3" fill="#e01e5a"/>' : h > 0 && h !== 3 ? hatArt[h](c) : h === 3 || o.hat === 3 ? '' : ''}</svg>`; };
-const put = (c, x, y, s, o = {}) => bird(c, {...o, at: `x="${x}" y="${y}" width="${s}" height="${s * 1.095}" overflow="visible"`});
-const wire = y => `<path d="M-20 ${y}H260" stroke="#2b1538" stroke-width="4"/>`;
-const bg = {mix: '#ffc72e', quick: '#ff5c8a', who: '#9b7bff', rather: '#ff8a3d', odd: '#23c4a8', fib: '#ff7059', doodle: '#4db5ff', fast: '#c6e93a'};
-const art = g => { const s = {
-  mix: () => ['#ff5c8a', '#9b7bff', '#ff8a3d', '#23c4a8', '#4db5ff', '#c6e93a'].map((c, i) => `<path d="M100 66L${100 + 200 * Math.cos(i * 1.047)} ${66 + 200 * Math.sin(i * 1.047)} ${100 + 200 * Math.cos(i * 1.047 + .53)} ${66 + 200 * Math.sin(i * 1.047 + .53)}z" fill="${c}"/>`).join('') + wire(104) + put(4, 18, 53, 46, {hat: 1}) + put(6, 74, 45, 54, {hat: 3}) + put(5, 138, 53, 46, {hat: 5}),
-  quick: () => '<path d="M150-6L104 58h26l-20 58 70-76h-30l34-46z" fill="#ffd23c" stroke="#2b1538" stroke-width="4"/>' + wire(108) + put(1, 24, 36, 66),
-  who: () => wire(108) + put(4, 8, 66, 38, {mood: 'lock'}) + put(3, 76, 47, 56, {crown: 1}) + put(5, 154, 66, 38, {mood: 'lock'}) + '<path d="M50 40l20 14M150 40l-20 14" stroke="#fff" stroke-width="7" stroke-linecap="round"/>',
-  rather: () => '<path d="M112-10H220V140H88z" fill="#4db5ff"/><path d="M112-10L88 140" stroke="#2b1538" stroke-width="4"/>' + wire(108) + put(0, 22, 49, 54) + `<g transform="translate(200 0) scale(-1 1)">${put(6, 22, 49, 54, {hat: 2})}</g>`,
-  odd: () => wire(108) + put(3, 4, 60, 44) + put(3, 54, 60, 44) + put(3, 152, 60, 44) + put(0, 102, 60, 44, {hat: 3}),
-  fib: () => wire(108) + put(2, 26, 34, 68, {nose: 1}) + '<path d="M136 14h52q8 0 8 8v22q0 8-8 8h-30l-14 14v-14h-8q-8 0-8-8V22q0-8 8-8z" fill="#fff" stroke="#2b1538" stroke-width="4"/><path d="M142 28h40M142 39h26" stroke="#2b1538" stroke-width="4" stroke-linecap="round"/>',
-  doodle: () => '<path d="M96 84q10-60 34-26t26-8 30-18" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M96 84l-2 18 17-8 26-46-16-9z" fill="#ffd23c" stroke="#2b1538" stroke-width="4"/>' + wire(108) + put(5, 18, 45, 58, {hat: 4}),
-  fast: () => '<path d="M-10 34H58M-10 58H40M-10 82H52" stroke="#fff" stroke-width="9" stroke-linecap="round"/>' + put(4, 74, 16, 78, {mood: 'hop', hat: 5}) + '<path d="M168 20l14-8M174 48h18M166 78l14 10" stroke="#2b1538" stroke-width="6" stroke-linecap="round"/>'};
-  return `<svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="background:${bg[g]}">${s[g]()}</svg>`; };
+/* ---------- player marks: a color, a shape and an initial ---------- */
+const INKY = '#141414', COL = ['#1746ff', '#ff5b2e', '#6b2cf5', '#0f7a5f', '#ffd02e', '#ff8fc0', '#141414', '#c9f24b'], LIT = [1, 0, 1, 1, 0, 0, 1, 0], HATS = 6;
+const wave = (n, amp) => { let d = ''; for (let i = 0; i < 96; i++) { const t = i / 96 * Math.PI * 2, q = 48 - amp + amp * Math.cos(n * t); d += (i ? 'L' : 'M') + (50 + q * Math.sin(t)).toFixed(1) + ' ' + (50 - q * Math.cos(t)).toFixed(1); } return `<path d="${d}z"/>`; };
+const SHAPE = ['<circle cx="50" cy="50" r="48"/>', '<rect x="4" y="4" width="92" height="92" rx="28"/>', '<path d="M50 14a25 25 0 1 1 36 36 25 25 0 1 1-36 36 25 25 0 1 1-36-36 25 25 0 1 1 36-36z"/>', wave(9, 5), '<rect x="15" y="15" width="70" height="70" rx="18" transform="rotate(45 50 50)"/>', '<path d="M4 50a46 46 0 0 1 92 0v32a14 14 0 0 1-14 14H18a14 14 0 0 1-14-14z"/>'];
+const initial = n => { const x = [...String(n || '')][0] || ''; return esc(x.toUpperCase()); };
+const mark = (c, o = {}) => { c = COL[c] ? c : 0; const h = SHAPE[o.hat] ? o.hat : 0;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true" ${o.at || ''}><g fill="${o.fill || COL[c]}">${SHAPE[h]}</g>${o.n ? `<text x="50" y="${h === 5 ? 68 : 66}" text-anchor="middle" font-size="44" font-weight="700" fill="${LIT[c] ? '#fff' : INKY}">${initial(o.n)}</text>` : ''}${o.mood === 'lock' ? '<circle cx="84" cy="84" r="17" fill="#141414" stroke="#fff" stroke-width="5"/><path d="M76 84l6 6 11-12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' : o.crown ? '<circle cx="84" cy="16" r="17" fill="#ffd02e" stroke="#fff" stroke-width="5"/><path d="M84 6l3 7 8 .6-6 5 2 7.6-7-4-7 4 2-7.6-6-5 8-.6z" fill="#141414"/>' : ''}</svg>`; };
+const face = (p, o = {}) => mark(p.c, {hat: p.h, n: p.name, ...o});
+const FIELD = {mix: '#141414', quick: '#1746ff', who: '#6b2cf5', rather: '#ffd02e', odd: '#0f5c4d', fib: '#ff5b2e', doodle: '#ffc4dd', fast: '#c9f24b'};
+const sh = (i, x, y, z, f) => `<g transform="translate(${x} ${y}) scale(${z / 100})" fill="${f}">${SHAPE[i]}</g>`;
+const art = g => { const A = {
+  mix: () => sh(3, 14, 8, 84, '#ff5b2e') + sh(2, 104, 8, 84, '#6b2cf5') + sh(4, 194, 8, 84, '#ffd02e') + sh(5, 284, 8, 84, '#1746ff') + sh(1, 14, 100, 84, '#c9f24b') + sh(0, 104, 100, 84, '#ff8fc0') + sh(3, 194, 100, 84, '#fff') + sh(2, 284, 100, 84, '#0f7a5f'),
+  odd: () => [0, 1, 2, 3, 4, 5, 6, 7].map(i => i === 5 ? sh(3, 25 + i % 4 * 90, 14 + (i >> 2) * 88, 74, '#c9f24b') : sh(0, 25 + i % 4 * 90, 14 + (i >> 2) * 88, 74, '#2c8370')).join(''),
+  fib: () => '<path d="M60 26h170q26 0 26 26v46q0 26-26 26h-96l-38 32v-32H60q-26 0-26-26V52q0-26 26-26z" fill="#141414"/><path d="M196 74h118q26 0 26 26v40q0 26-26 26h-6v28l-32-28h-80q-26 0-26-26v-40q0-26 26-26z" fill="#fff"/>',
+  who: () => sh(0, 20, 78, 84, '#9b6fff') + sh(1, 280, 78, 84, '#9b6fff') + sh(3, 112, 18, 158, '#ffd02e') + sh(0, 160, 66, 62, '#6b2cf5'),
+  doodle: () => '<path d="M28 140C70 20 118 24 112 92s-20 76 26 34 60-84 74-44-22 78 14 74 42-70 64-84 40 8 62 40" fill="none" stroke="#141414" stroke-width="20" stroke-linecap="round"/>',
+  fast: () => [92, 66, 40, 16].map((q, i) => `<circle cx="270" cy="96" r="${q}" fill="${i % 2 ? '#c9f24b' : '#141414'}"/>`).join('') + '<path d="M24 60h104M24 96h70M24 132h104" stroke="#141414" stroke-width="16" stroke-linecap="round"/>',
+  quick: () => '<circle cx="110" cy="96" r="70" fill="none" stroke="#5c7dff" stroke-width="28"/><path d="M110 26a70 70 0 1 1-70 70" fill="none" stroke="#fff" stroke-width="28" stroke-linecap="round"/><path d="M238 62h112M238 98h78M238 134h112" stroke="#5c7dff" stroke-width="18" stroke-linecap="round"/>',
+  rather: () => '<path d="M190 18a78 78 0 0 0 0 156z" fill="#141414"/><path d="M206 18a78 78 0 0 1 0 156z" fill="#fff"/>'};
+  return `<svg viewBox="0 0 384 192" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${A[g]()}</svg>`; };
 
 /* ---------- sound, buzz, confetti ---------- */
 let ac, sound = store(LS, 'bb-sound') ?? true;
@@ -55,11 +49,11 @@ const SFX = {go: () => tune(392, 523, 659), pick: () => note(560, 0, .1), good: 
 const buzz = p => { try { navigator.vibrate?.(p); } catch {} };
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 let bits = [], fxOn = false;
-const confetti = (n = 90) => { if (calm.matches) return; const cv = $('fx'); cv.width = innerWidth; cv.height = innerHeight; const cols = [...COL, '#ffd23c', '#c6e93a'];
+const confetti = (n = 90) => { if (calm.matches) return; const cv = $('fx'); cv.width = innerWidth; cv.height = innerHeight; const cols = COL;
   for (let i = 0; i < n; i++) bits.push({x: innerWidth * (.5 + (Math.random() - .5) * .5), y: innerHeight * .38, vx: (Math.random() - .5) * 15, vy: -Math.random() * 15 - 4, r: Math.random() * 7, w: 7 + Math.random() * 8, c: cols[rnd(cols.length)]});
   if (!fxOn) { fxOn = true; requestAnimationFrame(fall); } };
 const fall = () => { const cv = $('fx'), x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); bits = bits.filter(b => b.y < cv.height + 30);
-  for (const b of bits) { b.x += b.vx; b.y += b.vy; b.vy += .45; b.vx *= .985; b.r += .15; x.save(); x.translate(b.x, b.y); x.rotate(b.r); x.fillStyle = b.c; x.fillRect(-b.w / 2, -b.w / 4, b.w, b.w / 2); x.restore(); }
+  for (const b of bits) { b.x += b.vx; b.y += b.vy; b.vy += .45; b.vx *= .985; b.r += .15; x.save(); x.translate(b.x, b.y); x.rotate(b.r); x.fillStyle = b.c; if (b.w > 11) x.fillRect(-b.w / 2, -b.w / 4, b.w, b.w / 2); else { x.beginPath(); x.arc(0, 0, b.w / 2.4, 0, 7); x.fill(); } x.restore(); }
   if (bits.length) requestAnimationFrame(fall); else fxOn = false; };
 
 /* ---------- state ---------- */
@@ -175,7 +169,7 @@ const tapped = () => { const r = rd(), e = el(); if (kind() !== 'fast' || G.phas
   else { if (e < 3) return; answer(loc.green ? Math.round(now() - loc.green) : -1); if (!loc.green) SFX.bad(); } };
 
 /* ---------- the drawing pad ---------- */
-const A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', INK = ['#2b1538', '#e01e5a', '#2058cf', '#0b8f4d', '#ff8a1f', '#ffffff'];
+const A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', INK = ['#141414', '#ff3b30', '#1746ff', '#0f9d58', '#ff9500', '#ffffff'];
 const enc = (x, y) => { const n = Math.min(511, Math.max(0, x)) * 512 + Math.min(511, Math.max(0, y)); return A64[n >> 12] + A64[n >> 6 & 63] + A64[n & 63]; };
 const dec = (s, i) => { const n = A64.indexOf(s[i]) * 4096 + A64.indexOf(s[i + 1]) * 64 + A64.indexOf(s[i + 2]); return [n >> 9, n & 511]; };
 const strokes = () => { const p = rd().by === me.pid ? me : pl(rd().by), k = G.id + '.' + G.step; return isObj(p.d) && p.d.k === k && Array.isArray(p.d.s) ? p.d.s.filter(s => typeof s === 'string') : []; };
@@ -188,7 +182,7 @@ const penAt = e => { const b = $('pad').getBoundingClientRect(); return [Math.ro
 /* ---------- drawing the screen ---------- */
 const bar = () => `<div class="time" id="tbar"><i id="bar"></i></div>`;
 const meta = () => { const n = T.g[kind()][0]; return `<div class="meta"><span>${n}</span><span>${T.round(G.step + 1, G.list.length)}</span></div>`; };
-const av = pid => { const p = pl(pid); return `<em>${bird(p.c, {hat: p.h})}</em>`; };
+const av = pid => { const p = pl(pid); return `<em>${face(p)}</em>`; };
 const board = (by, plus) => { const r = rank(by), m = Math.max(1, r[0]?.s || 0); return `<div class="board">${r.map(x => { const g = plus && num(G.gain[x.p.pid]); return `<div class="st"><span>${1 + r.filter(y => y.s > x.s).length}</span><b>${esc(x.p.name)}</b><i style="background:${COL[x.p.c]};width:${Math.round(x.s / m * 100)}%"></i><span>${x.s}${g ? ` <u><bdi dir="ltr">+${g}</bdi></u>` : ''}</span></div>`; }).join('')}</div>`; };
 const hostNext = () => host ? `<button class="go" data-do="next">${G.step + 1 < G.list.length ? T.next : T.results}</button>` : '';
 const head = () => { const g = num(G.gain[me.pid]); return g > 0 ? `<bdi dir="ltr">${T.pts(g)}</bdi>` : ''; };
@@ -203,11 +197,11 @@ const PLAY = {
   rather(rev) { const r = rd(), q = C.RATHER[r.q][li()], a = rev ? {v: r.v?.[me.pid]} : mine(), top = r.top || [], n = Object.keys(r.v || {}).length || 1;
     return `<h2>${T.rather}</h2>${rev ? '' : `<p>${T.ratherHint}</p>`}<div class="ans versus">${[0, 1].map(o => `<button data-n="${o}" class="${a && a.v === o ? 'mine ' : ''}${rev && top.includes(o) ? 'right' : ''}" ${a && !rev || rev ? 'disabled' : ''}><span>${esc(q[o])}${rev ? `<br>${Math.round(count(r.v, o) / n * 100)}%` : ''}</span></button>`).join('')}</div>${rev ? `<h2>${a.v === undefined ? T.noAns : r.tie ? T.tie + ' ' + head() : !top.length ? T.nobody : top.includes(a.v) ? T.match + ' ' + head() : T.own}</h2>` : a ? locked() : ''}`; },
   odd(rev) { const r = rd(), t = C.TOPICS[r.t], topic = t.n[li()], word = t.w[r.w][li()], me_ = r.odd === me.pid, a = mine(), f = G.phase;
-    if (f === 'card') return `<div class="card-in secret" style="display:grid;gap:12px">${me_ ? `${bird(me.c, {hat: 3})}<h2>${T.oddYou}</h2><p>${esc(T.oddYou2(topic))}</p>` : `<p><b>${T.oddIn}</b></p><p class="big">${esc(word)}</p><p>${T.oddIn2}</p>`}</div><button class="go" data-n="1" ${a ? 'disabled' : ''}>${a ? T.locked : T.gotIt}</button>`;
+    if (f === 'card') return `<div class="card-in secret" style="display:grid;gap:12px">${me_ ? `<h2>${T.oddYou}</h2><p>${esc(T.oddYou2(topic))}</p>` : `<p><b>${T.oddIn}</b></p><p class="big">${esc(word)}</p><p>${T.oddIn2}</p>`}</div><button class="go" data-n="1" ${a ? 'disabled' : ''}>${a ? T.locked : T.gotIt}</button>`;
     if (f === 'talk') return `<h2>${T.talk}</h2><p class="pair" id="pair"></p><p>${esc(T.talkHint(topic))}</p>${me_ ? `<p><b>${T.oddYou}</b></p>` : `<p><b>${T.oddIn}: ${esc(word)}</b></p>`}<button class="go" data-n="1" ${a ? 'disabled' : ''}>${a ? T.waitVote : T.voteNow}</button>`;
     if (f === 'vote') return `<h2>${T.oddVote}</h2><div class="ans">${G.ros.filter(x => x[0] !== me.pid).map(x => voteBtn(x[0], a, false, [], null)).join('')}</div>${a ? locked() : ''}`;
     if (f === 'guess') return `<h2>${me_ ? T.oddGuessYou : esc(T.oddGuess(nm(r.odd)))}</h2><div class="ans tight">${r.o.map(o => `<button data-n="${o}" class="${a && a.v === o ? 'mine' : ''}" ${a || !me_ ? 'disabled' : ''}><span>${esc(t.w[o][li()])}</span></button>`).join('')}</div>`;
-    return `<div class="say secret">${bird(pl(r.odd).c, {hat: 3})}<h2>${esc(T.oddWas(nm(r.odd)))}</h2><p>${r.caught ? T.caught : T.escaped} ${esc(T.word(word))}${r.got ? ' ' + T.stole : ''}</p></div>${head() ? `<h2>${head()}</h2>` : ''}`; },
+    return `<div class="say secret">${face(pl(r.odd))}<h2>${esc(T.oddWas(nm(r.odd)))}</h2><p>${r.caught ? T.caught : T.escaped} ${esc(T.word(word))}${r.got ? ' ' + T.stole : ''}</p></div>${head() ? `<h2>${head()}</h2>` : ''}`; },
   fib(rev) { const r = rd(), q = C.FIB[r.q][r.l] || C.FIB[r.q][0], a = mine(), f = G.phase, d = r.l ? 'rtl' : 'ltr', line = esc(q[0]).replace('___', '<u>&nbsp;&nbsp;&nbsp;&nbsp;?&nbsp;&nbsp;&nbsp;&nbsp;</u>');
     if (f === 'write') return `<h2 dir="${d}">${line}</h2><p>${T.fibWrite}. ${T.fibHint}</p>${a ? `<div class="say"><p dir="auto">${esc(a.v)}</p></div>${locked()}` : `<form id="lief" style="display:grid;gap:12px"><input id="lie" maxlength="40" autocomplete="off" dir="auto" aria-label="${T.fibPh}" placeholder="${T.fibPh}"><p id="lieno" role="alert" hidden><b>${T.fibTrue}</b></p><button class="go">${T.fibSend}</button></form>`}`;
     const pickd = rev ? r.v?.[me.pid] : a?.v;
@@ -219,44 +213,43 @@ const PLAY = {
   fast(rev) { const r = rd(), t = T.fast[r.k];
     if (!rev) return `<h2>${t[0]}</h2><p>${t[1]}${r.k === 'stop' ? ` <b>${T.secs(r.n + '.00')}</b>` : ''}</p><button class="tapper cold" id="tap" data-tap></button>${r.k === 'tap' ? `<div class="board">${here().map(p => `<div class="lane"><b>${esc(p.name)}</b><div><i data-lane="${esc(p.pid)}" style="background:${COL[p.c]};width:2%"></i></div><span data-cnt="${esc(p.pid)}">0</span></div>`).join('')}</div>` : ''}`;
     const show = x => r.k === 'tap' ? T.taps(x) : x < 0 ? T.early : T.secs((x / 1000).toFixed(r.k === 'react' ? 3 : 2)), rk = r.rk || [], rest = players.map(p => p.pid).filter(p => !rk.includes(p) && r.v?.[p] !== undefined);
-    return `${rk[0] ? `<div class="say secret">${bird(pl(rk[0]).c, {hat: pl(rk[0]).h, mood: 'hop'})}<h2>${T.best(and(rk.filter(p => r.v[p] === r.v[rk[0]]).map(nm)))}</h2></div>` : `<h2>${T.nobody}</h2>`}<div class="board">${[...rk, ...rest].map((p, i) => `<div class="meta"><span>${i < rk.length ? 1 + rk.findIndex(q => r.v[q] === r.v[p]) : ''} ${esc(nm(p))}</span><span>${show(num(r.v[p]))}</span></div>`).join('')}</div>${head() ? `<h2>${head()}</h2>` : ''}`; }
+    return `${rk[0] ? `<div class="say secret">${face(pl(rk[0]))}<h2>${T.best(and(rk.filter(p => r.v[p] === r.v[rk[0]]).map(nm)))}</h2></div>` : `<h2>${T.nobody}</h2>`}<div class="board">${[...rk, ...rest].map((p, i) => `<div class="meta"><span>${i < rk.length ? 1 + rk.findIndex(q => r.v[q] === r.v[p]) : ''} ${esc(nm(p))}</span><span>${show(num(r.v[p]))}</span></div>`).join('')}</div>${head() ? `<h2>${head()}</h2>` : ''}`; }
 };
 const VIEW = {
   home() { const w = invitedCode && !notice ? T.invited(invitedCode) : notice;
     return `<section class="hero"><h1>${T.title}</h1><p>${T.tag}</p></section>${w ? `<p class="msg" role="status">${esc(w)}</p>` : ''}
-    <section class="card"><div><label for="name">${T.name}</label><input id="name" maxlength="14" autocomplete="off" placeholder="${T.ph}" value="${esc(me.name)}"></div></section>
-    <section class="two">${(x => invitedCode ? x.reverse() : x)([`<div class="card"><button id="host" ${invitedCode ? '' : 'class="go"'} ${lobby ? '' : 'disabled'}>${T.host}</button></div>`, `<div class="card"><label for="code" style="margin:0">${T.or}</label><div class="joinrow"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${T.code}" value="${esc(invitedCode)}"><button id="join" ${invitedCode ? 'class="go" style="width:auto"' : ''} ${lobby ? '' : 'disabled'}>${T.join}</button></div></div>`]).join('')}</section>
-    <section class="card"><div><span class="lab">${T.bird}</span><div class="picks" id="picks">${COL.map((_, c) => `<button data-c="${c}" aria-label="${T.bird} ${c + 1}" aria-pressed="${c === me.c}">${bird(c, {hat: me.h})}</button>`).join('')}</div></div><div><span class="lab">${T.hat}</span><div class="picks six" id="hats">${range(HATS).map(h => `<button data-h="${h}" aria-label="${T.hat} ${h + 1}" aria-pressed="${h === me.h}">${bird(me.c, {hat: h})}</button>`).join('')}</div></div></section>
-    <section class="games seven" aria-label="${T.pickHost}">${ORDER.slice(1).map(g => `<div class="tile ${g}" style="border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink)">${art(g)}<div><h3>${T.g[g][0]}</h3><p>${T.g[g][1]}</p></div></div>`).join('')}</section><p class="foot">${T.free}</p>`; },
+    <section class="card start"><div><label for="name">${T.name}</label><input id="name" maxlength="14" autocomplete="off" placeholder="${T.ph}" value="${esc(me.name)}"></div>${invitedCode ? '' : `<button id="host" class="go" ${lobby ? '' : 'disabled'}>${T.host}</button>`}<div><label for="code">${T.or}</label><div class="joinrow"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${T.code}" value="${esc(invitedCode)}"><button id="join" class="${invitedCode ? 'go' : ''}" ${lobby ? '' : 'disabled'}>${T.join}</button></div></div>${invitedCode ? `<button id="host" class="quiet" ${lobby ? '' : 'disabled'}>${T.host}</button>` : ''}</section>
+    <section class="card"><div><span class="lab">${T.bird}</span><div class="picks" id="picks">${COL.map((_, c) => `<button data-c="${c}" aria-label="${T.bird} ${c + 1}" aria-pressed="${c === me.c}">${mark(c, {hat: me.h, n: me.name || T.ph})}</button>`).join('')}</div></div><div><span class="lab">${T.hat}</span><div class="picks six" id="hats">${range(HATS).map(h => `<button data-h="${h}" aria-label="${T.hat} ${h + 1}" aria-pressed="${h === me.h}">${mark(me.c, {hat: h, n: me.name || T.ph})}</button>`).join('')}</div></div></section>
+    <section class="games seven" aria-label="${T.pickHost}">${ORDER.slice(1).map(g => `<div class="tile ${g}" >${art(g)}<div><h3>${T.g[g][0]}</h3><p>${T.g[g][1]}</p></div></div>`).join('')}</section><p class="foot">${T.free}</p>`; },
   room() { const n = here().length, h = Object.values(known).find(p => p.pid === G.hp), pts = Object.keys(G.pts).length;
-    return `<section class="card room"><div class="qr">${qr()}</div><div><b>${T.code}</b><div class="codebig">${esc(code)}</div><p>${T.scan}</p></div><div class="row">${navigator.share ? `<button data-do="send" style="background:var(--pink);color:#fff">${T.send}</button>` : ''}<button data-do="copy">${T.copy}</button></div></section>
+    return `<section class="card room"><div class="qr">${qr()}</div><div><b>${T.code}</b><div class="codebig">${esc(code)}</div><p>${T.scan}</p></div><div class="row">${navigator.share ? `<button data-do="send" class="go">${T.send}</button>` : ''}<button data-do="copy">${T.copy}</button></div></section>
     ${pts ? `<section class="card"><h2>${T.night}</h2>${board(G.pts)}</section>` : ''}
     <div><h2>${host ? T.pickHost : T.pickGuest}</h2>${host ? '' : `<p>${T.guestHint}</p>`}</div>
-    <section class="games">${ORDER.map(g => { const on = host ? sel === g : me.s === g; return `<button class="tile ${g}" data-g="${g}" aria-pressed="${on}">${art(g)}<span class="want">${here().filter(p => p.s === g).slice(0, 5).map(p => bird(p.c, {hat: p.h})).join('')}</span><div><h3>${T.g[g][0]}</h3><p>${T.g[g][1]}</p>${MIN[g] > 1 ? `<small>${T.min(MIN[g])}</small>` : ''}</div></button>`; }).join('')}</section>
+    <section class="games">${ORDER.map(g => { const on = host ? sel === g : me.s === g; return `<button class="tile ${g}" data-g="${g}" aria-pressed="${on}">${art(g)}<span class="want">${here().filter(p => p.s === g).slice(0, 5).map(p => face(p)).join('')}</span><div><h3>${T.g[g][0]}</h3><p>${T.g[g][1]}</p>${MIN[g] > 1 ? `<small>${T.min(MIN[g])}</small>` : ''}</div></button>`; }).join('')}</section>
     ${host ? `<div class="bar"><div class="seg">${[T.short, T.mid, T.long].map((x, i) => `<button data-len="${i}" aria-pressed="${len === i}">${x}</button>`).join('')}</div><button class="go" data-do="start" ${n < MIN[sel] ? 'disabled' : ''}>${n < MIN[sel] ? T.need(MIN[sel]) : `${T.start}: ${T.g[sel][0]}`}</button></div>` : `<p class="msg">${esc(T.waitHost(h ? iso(h.name) : '…'))}</p>`}`; },
-  intro() { const g = kind(); return `<section class="card intro">${art(g)}<h1 style="font-size:clamp(40px,11vw,64px)">${T.g[g][0]}</h1><p style="font-size:20px;font-weight:700">${T.g[g][1]}</p>${host ? `<button class="go" data-do="next">${T.go}</button>` : `<p>${T.watching}</p>`}</section>`; },
-  play() { return `<section class="card">${meta()}${bar()}${PLAY[kind()](false)}</section>`; },
-  reveal() { return `<section class="card">${meta()}${PLAY[kind()](true)}${board(G.gp, true)}${hostNext()}</section>`; },
+  intro() { const g = kind(); return `<section class="stage intro">${art(g)}<h1>${T.g[g][0]}</h1><p>${T.g[g][1]}</p>${host ? `<button class="go" data-do="next">${T.go}</button>` : `<p>${T.watching}</p>`}</section>`; },
+  play() { return `<section class="stage">${meta()}${bar()}${PLAY[kind()](false)}</section>`; },
+  reveal() { return `<section class="stage">${meta()}${PLAY[kind()](true)}</section><section class="card">${board(G.gp, true)}</section>${hostNext()}`; },
   end() { const r = rank(G.gp), best = r[0]?.s || 0, w = r.filter(x => x.s === best), names = and(w.map(x => iso(x.p.name))), last = r.filter(x => x.p.here).at(-1);
-    const pod = [1, 0, 2].map(i => r[i] ? `<div style="${i === 0 ? '' : ''}">${bird(r[i].p.c, {hat: r[i].p.h, crown: i === 0, mood: i === 0 ? 'hop' : ''})}<p style="--h:${[104, 76, 54][i]}px;--k:${['#ffd23c', '#d9d3e6', '#ffb27a'][i]}">${1 + r.filter(y => y.s > r[i].s).length}</p><b>${esc(r[i].p.name)}</b></div>` : '<div></div>').join('');
-    return `<section class="card"><h1 style="font-size:clamp(36px,10vw,60px);text-align:center">${r.length === 1 ? T.soloEnd(best) : w.length > 1 ? T.winTie(names) : T.win(names)}</h1><div class="pod">${pod}</div>${board(G.gp)}${r.length > 1 && last && last.s < best ? `<div class="say"><h2>${esc(T.forfeit(iso(last.p.name)))}</h2><p>${esc(C.FORFEIT[Math.floor(rng(G.id + 'f')() * C.FORFEIT.length)][li()][0])}</p></div>` : ''}${host ? `<div class="row"><button class="go" data-do="again">${T.again}</button><button data-do="room">${T.pick}</button></div>` : `<p><b>${T.hostPicks}</b></p>`}<button data-do="share">${T.share}</button></section>`; }
+    const pod = [1, 0, 2].map(i => r[i] ? `<div style="${i === 0 ? '' : ''}">${face(r[i].p, {crown: i === 0})}<p style="--h:${[132, 92, 64][i]}px;--k:${COL[r[i].p.c] === '#141414' ? '#3a3a3a' : COL[r[i].p.c] || COL[0]};color:${LIT[r[i].p.c] ? '#fff' : INKY}">${1 + r.filter(y => y.s > r[i].s).length}</p><b>${esc(r[i].p.name)}</b></div>` : '<div></div>').join('');
+    return `<section class="stage"><h1 class="won">${r.length === 1 ? T.soloEnd(best) : w.length > 1 ? T.winTie(names) : T.win(names)}</h1><div class="pod">${pod}</div></section><section class="card">${board(G.gp)}</section><section class="stage">${r.length > 1 && last && last.s < best ? `<div class="say"><h2>${esc(T.forfeit(iso(last.p.name)))}</h2><p>${esc(C.FORFEIT[Math.floor(rng(G.id + 'f')() * C.FORFEIT.length)][li()][0])}</p></div>` : ''}${host ? `<div class="row"><button class="go" data-do="again">${T.again}</button><button data-do="room">${T.pick}</button></div>` : `<p><b>${T.hostPicks}</b></p>`}<button data-do="share">${T.share}</button></section>`; }
 };
-let qrFor = '', qrSvg = '';
+let qrFor = '', qrSvg = '', shownScr = '';
 const link = () => location.origin + '/family-game#play-' + code.toLowerCase();
 const qr = () => { if (qrFor !== code) { try { const q = qrcode(0, 'M'); q.addData(link()); q.make(); qrSvg = q.createSvgTag({cellSize: 4, margin: 8, scalable: true}); qrFor = code; } catch { qrSvg = ''; } } return qrSvg; };
-const drawWire = () => { let h; if (mode === 'home') h = [[0, 1], [1, 2], [2, 4], [4, 3], [5, 5]].map(([c, hat]) => `<div class="bird">${bird(c, {hat})}</div>`).join('');
+const drawWire = () => { let h; if (mode === 'home') h = '';
   else { const lead = G ? Math.max(0, ...Object.values(G.pts).map(num)) : 0, live = G && !['room', 'intro', 'end'].includes(G.phase);
     h = players.map(p => { let m = ''; if (live) { if (G.phase === 'reveal') m = num(G.gain[p.pid]) > 0 ? 'hop' : 'flip'; else if (ans(p) && !(kind() === 'fast' && rd().k === 'tap')) m = 'lock'; }
-      return `<div class="bird ${m} ${p.here ? '' : 'gone'}" data-pid="${esc(p.pid)}">${bird(p.c, {hat: p.h, mood: m, crown: lead > 0 && num(G.pts[p.pid]) === lead})}<b>${p.pid === me.pid ? T.you : esc(p.name)}</b>${G && G.phase !== 'room' ? num(G.gp[p.pid]) : ''}</div>`; }).join(''); }
+      return `<div class="bird ${m} ${p.here ? '' : 'gone'}" data-pid="${esc(p.pid)}">${face(p, {mood: m, crown: lead > 0 && num(G.pts[p.pid]) === lead})}<b>${p.pid === me.pid ? T.you : esc(p.name)}</b>${G && G.phase !== 'room' ? num(G.gp[p.pid]) : ''}</div>`; }).join(''); }
   if (h !== wireKey) { wireKey = h; $('wire').innerHTML = h; } };
 const EMO = ['😂', '🔥', '👏', '😱', '❤️'];
 const bubble = (pid, e) => { const b = [...$('wire').children].find(x => x.dataset.pid === pid); if (!b || !EMO[e]) return; const s = document.createElement('span'); s.className = 'bub'; s.textContent = EMO[e]; b.append(s); SFX.pop(); setTimeout(() => s.remove(), 1800); };
 const render = () => { const home = mode === 'home', live = !home && G && G.phase !== 'room';
-  document.documentElement.lang = lang; document.documentElement.dir = T.dir; $('lang').textContent = T.other; $('lang').lang = lang === 'ar' ? 'en' : 'ar'; $('snd').textContent = sound ? T.on : T.off; $('leave').textContent = T.leave; $('leave').hidden = home; $('react').hidden = home || !G || host && G.phase === 'room' || live && kind() === 'doodle' && G.phase === 'play' && rd().by === me.pid;
-  document.body.dataset.g = live && G.phase !== 'end' ? kind() : ''; $('scene').className = 'scene ' + (home ? 'home' : 'small'); drawWire();
+  document.documentElement.lang = lang; document.documentElement.dir = T.dir; $('lang').textContent = T.other; $('lang').lang = lang === 'ar' ? 'en' : 'ar'; $('snd').setAttribute('aria-label', sound ? T.on : T.off); $('snd').innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z" fill="currentColor"/>${sound ? '<path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>' : '<path d="M16 9l5 6M21 9l-5 6"/>'}</svg>`; $('leave').textContent = T.leave; $('leave').hidden = home; $('react').hidden = home || !G || host && G.phase === 'room' || live && kind() === 'doodle' && G.phase === 'play' && rd().by === me.pid;
+  document.body.dataset.g = live ? G.phase === 'end' ? 'mix' : kind() : ''; document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).getPropertyValue('--f').trim() || '#ffffff'; $('scene').hidden = home; drawWire();
   let h; try { h = home ? VIEW.home() : !G ? `<section class="card"><h2>${esc(T.finding(code))}</h2></section>` : (VIEW[G.phase] || VIEW.play)(); } catch (e) { console.error(e); h = `<section class="card"><p>${T.watching}</p></section>`; }
   if (h !== viewKey) { viewKey = h; const f = document.activeElement, id = f?.id, dat = f?.closest?.('#app') && Object.entries(f.dataset || {})[0], keepV = ['lie', 'name', 'code'].map(i => [i, $(i)?.value]);
-    $('app').innerHTML = h; for (const [i, v] of keepV) if (v !== undefined && $(i) && (i !== 'code' || v)) $(i).value = v; const t = id && $(id) || dat && $('app').querySelector(`[data-${dat[0]}="${CSS.escape(dat[1])}"]`); t?.focus({preventScroll: true}); }
+    const scr = mode + (G ? key() : ''); $('app').classList.toggle('in', scr !== shownScr); shownScr = scr; $('app').innerHTML = h; for (const [i, v] of keepV) if (v !== undefined && $(i) && (i !== 'code' || v)) $(i).value = v; const t = id && $(id) || dat && $('app').querySelector(`[data-${dat[0]}="${CSS.escape(dat[1])}"]`); t?.focus({preventScroll: true}); }
   paint(); };
 
 /* ---------- the clock ---------- */
