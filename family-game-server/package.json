@@ -1,0 +1,10 @@
+{
+  "name": "family-game-server",
+  "private": true,
+  "scripts": {
+    "deploy": "convex deploy"
+  },
+  "dependencies": {
+    "convex": "^1.52.0"
+  }
+}

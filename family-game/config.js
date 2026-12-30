@@ -1,6 +1,5 @@
-// Paste the two values from your Supabase project here, between the quotes.
-// Both are public by design and safe in a website. Never paste the secret (sb_secret_ or service_role) key.
+// Paste your Convex deployment URL here, between the quotes.
+// It is public by design and safe in a website. Never paste a deploy key here.
 window.FAMILY_GAME = {
-  url: '',  // Project URL, like https://abcdefgh.supabase.co
-  key: ''   // Publishable key, starts with sb_publishable_
+  url: ''  // like https://happy-otter-123.convex.cloud
 };
