@@ -2,6 +2,17 @@
 const L = s => s.trim().split('\n').map(l => l.split('§').map(x => x.split('|')));
 window.CONTENT = {
 TRIVIA: L(`
+Which app started out with the name Burbn?|Instagram|Snapchat|TikTok|Pinterest§أي تطبيق كان اسمه في البداية Burbn؟|إنستغرام|سناب شات|تيك توك|بنترست
+In what year did the first iPhone go on sale?|2007|2003|2010|2012§في أي سنة نزل أول آيفون للبيع؟|2007|2003|2010|2012
+Which company bought YouTube in 2006?|Google|Microsoft|Yahoo|Apple§أي شركة اشترت يوتيوب عام 2006؟|غوغل|مايكروسوفت|ياهو|أبل
+What was Twitter renamed in 2023?|X|Threads|Chirp|Post§ماذا أصبح اسم تويتر عام 2023؟|X|ثريدز|تشيرب|بوست
+Who directed Inception?|Christopher Nolan|James Cameron|Quentin Tarantino|Ridley Scott§من أخرج فيلم Inception؟|كريستوفر نولان|جيمس كاميرون|كوينتن تارانتينو|ريدلي سكوت
+Which country is Squid Game from?|South Korea|Japan|China|Thailand§من أي دولة مسلسل لعبة الحبار؟|كوريا الجنوبية|اليابان|الصين|تايلاند
+In which city is Breaking Bad set?|Albuquerque|Las Vegas|Phoenix|Miami§في أي مدينة تدور أحداث Breaking Bad؟|ألباكركي|لاس فيغاس|فينيكس|ميامي
+Which club plays Real Madrid in El Clásico?|Barcelona|Atlético Madrid|Valencia|Sevilla§من يواجه ريال مدريد في الكلاسيكو؟|برشلونة|أتلتيكو مدريد|فالنسيا|إشبيلية
+Which country has won the most men's World Cups?|Brazil|Germany|Italy|Argentina§أي دولة فازت بأكبر عدد من كؤوس العالم للرجال؟|البرازيل|ألمانيا|إيطاليا|الأرجنتين
+Which coffee is espresso with hot water added?|Americano|Latte|Cappuccino|Mocha§أي قهوة هي إسبريسو مع ماء ساخن؟|أمريكانو|لاتيه|كابتشينو|موكا
+Which company makes the PlayStation?|Sony|Microsoft|Nintendo|Sega§أي شركة تصنع البلايستيشن؟|سوني|مايكروسوفت|نينتندو|سيغا
 Which planet spins on its side?|Uranus|Mars|Saturn|Venus§أي كوكب يدور وهو مائل على جنبه؟|أورانوس|المريخ|زحل|الزهرة
 How many hearts does an octopus have?|3|1|2|8§كم قلبًا للأخطبوط؟|3|1|2|8
 Which bird lays the biggest egg?|Ostrich|Eagle|Penguin|Owl§أي طائر يضع أكبر بيضة؟|النعامة|النسر|البطريق|البومة
@@ -27,7 +38,6 @@ How many strings does a standard guitar have?|6|4|5|8§كم وترًا للغي�
 Which animal is called the ship of the desert?|Camel|Horse|Donkey|Elephant§من يُلقَّب بسفينة الصحراء؟|الجمل|الحصان|الحمار|الفيل
 What is the longest river in Africa?|Nile|Congo|Niger|Zambezi§ما أطول نهر في أفريقيا؟|النيل|الكونغو|النيجر|زمبيزي
 Which planet is known as the Red Planet?|Mars|Jupiter|Mercury|Neptune§أي كوكب يُسمى الكوكب الأحمر؟|المريخ|المشتري|عطارد|نبتون
-How many legs does a spider have?|8|6|10|12§كم رجلًا للعنكبوت؟|8|6|10|12
 Which mammal can truly fly?|Bat|Squirrel|Monkey|Cat§ما الحيوان الثديي الذي يطير فعلًا؟|الخفاش|السنجاب|القرد|القط
 Who painted the Mona Lisa?|Leonardo da Vinci|Picasso|Van Gogh|Michelangelo§من رسم الموناليزا؟|ليوناردو دافنشي|بيكاسو|فان غوخ|مايكل أنجلو
 What is the currency of Japan?|Yen|Won|Yuan|Rupee§ما عملة اليابان؟|الين|الوون|اليوان|الروبية
@@ -38,8 +48,6 @@ How many minutes is a soccer match without extra time?|90|60|80|100§كم دقي
 In chess, which piece moves in an L shape?|Knight|Bishop|Rook|Queen§في الشطرنج، أي قطعة تتحرك على شكل حرف L؟|الحصان|الفيل|القلعة|الوزير
 Which city sits on two continents?|Istanbul|Cairo|Paris|Dubai§أي مدينة تقع في قارتين؟|إسطنبول|القاهرة|باريس|دبي
 What is the smallest country in the world?|Vatican City|Monaco|Bahrain|Malta§ما أصغر دولة في العالم؟|الفاتيكان|موناكو|البحرين|مالطا
-What do caterpillars turn into?|Butterflies or moths|Bees|Spiders|Snails§إلى ماذا تتحول اليرقة؟|فراشة أو عثة|نحلة|عنكبوت|حلزون
-How many colors are usually named in a rainbow?|7|5|6|9§كم لونًا في قوس قزح؟|7|5|6|9
 Which fruit has its seeds on the outside?|Strawberry|Apple|Grape|Orange§أي فاكهة بذورها من الخارج؟|الفراولة|التفاح|العنب|البرتقال
 What is sushi rice seasoned with?|Vinegar|Butter|Honey|Ketchup§بماذا يُتبَّل أرز السوشي؟|الخل|الزبدة|العسل|الكاتشب
 Which ocean animal has a horn-like tusk?|Narwhal|Dolphin|Shark|Seal§أي حيوان بحري له ناب طويل يشبه القرن؟|كركدن البحر|الدلفين|القرش|الفقمة
@@ -51,12 +59,8 @@ Which bird can fly backwards?|Hummingbird|Eagle|Pigeon|Owl§أي طائر يست
 Which metal is liquid at room temperature?|Mercury|Silver|Copper|Lead§أي معدن يكون سائلًا في حرارة الغرفة؟|الزئبق|الفضة|النحاس|الرصاص
 How many cards are in a deck without jokers?|52|48|54|60§كم ورقة في الكوتشينة بدون الجوكر؟|52|48|54|60
 What is a perfect score in bowling?|300|100|200|500§ما النتيجة الكاملة في البولينغ؟|300|100|200|500
-Which plumber is Nintendo's mascot?|Mario|Sonic|Pac-Man|Crash§من السبّاك الأشهر في ألعاب نينتندو؟|ماريو|سونيك|باك مان|كراش
 In Minecraft, which mob hisses and explodes?|Creeper|Zombie|Skeleton|Enderman§في ماينكرافت، من الوحش الذي يقترب وينفجر؟|كريبر|زومبي|سكيليتون|إندرمان
-What is the name of the snowman in Frozen?|Olaf|Sven|Kristoff|Hans§ما اسم رجل الثلج في فيلم فروزن؟|أولاف|سفين|كريستوف|هانز
-What kind of fish is Nemo?|Clownfish|Goldfish|Shark|Pufferfish§ما نوع سمكة نيمو؟|سمكة المهرج|السمكة الذهبية|القرش|السمكة المنتفخة
 How long does sunlight take to reach Earth?|About 8 minutes|About 8 seconds|About 1 hour|About 1 day§كم يستغرق ضوء الشمس ليصل إلى الأرض؟|حوالي 8 دقائق|حوالي 8 ثوانٍ|حوالي ساعة|حوالي يوم
-Which organ pumps blood?|Heart|Liver|Lungs|Stomach§أي عضو يضخ الدم؟|القلب|الكبد|الرئتان|المعدة
 What is the largest organ of the body?|Skin|Heart|Brain|Liver§ما أكبر عضو في جسم الإنسان؟|الجلد|القلب|الدماغ|الكبد
 Which language has the most native speakers?|Mandarin Chinese|English|Arabic|French§أي لغة لديها أكبر عدد من المتحدثين الأصليين؟|الصينية|الإنجليزية|العربية|الفرنسية
 Dates grow on which tree?|Palm|Olive|Fig|Oak§على أي شجرة ينمو التمر؟|النخلة|الزيتون|التين|البلوط
@@ -67,14 +71,15 @@ How long is a marathon?|About 42 km|About 21 km|About 30 km|About 60 km§كم ط
 Which volcano buried Pompeii?|Vesuvius|Etna|Fuji|Kilimanjaro§أي بركان دفن مدينة بومبي؟|فيزوف|إتنا|فوجي|كليمنجارو
 Who was the first woman to win a Nobel Prize?|Marie Curie|Ada Lovelace|Mother Teresa|Jane Austen§من أول امرأة فازت بجائزة نوبل؟|ماري كوري|آدا لوفلايس|الأم تيريزا|جين أوستن
 Which sea is so salty that people float easily?|Dead Sea|Red Sea|Black Sea|Baltic Sea§أي بحر ملوحته تجعلك تطفو بسهولة؟|البحر الميت|البحر الأحمر|البحر الأسود|بحر البلطيق
-What color do you get from blue and yellow paint?|Green|Purple|Orange|Brown§ماذا ينتج من خلط الأزرق والأصفر؟|أخضر|بنفسجي|برتقالي|بني
-Which animal sleeps standing up and has stripes?|Zebra|Tiger|Skunk|Badger§أي حيوان مخطط ينام واقفًا؟|الحمار الوحشي|النمر|الظربان|الغرير
 In which country is Machu Picchu?|Peru|Mexico|Chile|Brazil§في أي دولة تقع ماتشو بيتشو؟|بيرو|المكسيك|تشيلي|البرازيل
-What is a baby kangaroo called?|Joey|Cub|Kitten|Pup§أين تحمل أنثى الكنغر صغيرها؟|في جيبها|على ظهرها|في فمها|على رأسها
 How many days are in a leap year?|366|365|364|360§كم يومًا في السنة الكبيسة؟|366|365|364|360
-Which vegetable makes people cry when cut?|Onion|Carrot|Potato|Cucumber§أي خضار يجعلك تبكي عند تقطيعه؟|البصل|الجزر|البطاطا|الخيار
 `),
 WHO: L(`
+leave you on read for three days§يشوف رسالتك وما يرد ثلاث أيام
+go viral for the wrong reason§يصير ترند لسبب غلط
+start a business and quit in a week§يفتح مشروع ويسكره بعد أسبوع
+buy something at 3 a.m. and regret it§يشتري شي الساعة 3 الفجر ويندم
+cancel plans five minutes before§يلغي الطلعة قبلها بخمس دقائق
 laugh at the worst moment§يضحك في أسوأ لحظة
 get lost even with a map§يضيع حتى مع الخريطة
 eat the last slice and say nothing§يأكل آخر قطعة ويسكت
@@ -89,7 +94,6 @@ survive on a desert island§ينجو في جزيرة مهجورة
 show up an hour late§يوصل متأخر ساعة
 say "I'm on my way" from bed§يقول "أنا بالطريق" وهو بالسرير
 sing loudly with the wrong words§يغني بصوت عالي وبكلمات غلط
-adopt ten cats§يربي عشر قطط
 tell the same story twice in one night§يعيد نفس القصة مرتين بنفس الليلة
 text the wrong person§يرسل رسالة للشخص الغلط
 make a friend while waiting in line§يصادق شخصًا وهو واقف بالطابور
@@ -104,17 +108,19 @@ send ten voice notes instead of one text§يرسل عشر رسائل صوتية 
 fight over who pays the bill§يتخانق على من يدفع الحساب
 give advice nobody asked for§يعطي نصائح محد طلبها
 wake up everyone on a holiday§يصحي الكل يوم العطلة
-scream at a tiny spider§يصرخ من عنكبوت صغير
 beat everyone at video games§يغلب الكل بألعاب الفيديو
 become the boss of a big company§يصير مدير شركة كبيرة
-get stuck in a funny outfit§يعلق داخل ملابس تنكرية
 know everybody's news first§يعرف أخبار الكل قبل الكل
 drink tea at 2 a.m.§يشرب شاي الساعة 2 الفجر
-break something and blame the cat§يكسر شي ويقول القطة سوتها
 `),
 RATHER: L(`
+Work from a beach|Work with your best friends§تشتغل من البحر|تشتغل مع أعز أصحابك
+Lose all your photos|Lose all your chats§تفقد كل صورك|تفقد كل محادثاتك
+Be famous online|Be rich and unknown§مشهور على الإنترنت|غني وما يعرفك أحد
+Always know when people lie|Always get away with lying§تعرف كل من يكذب عليك|محد يكشف كذبك أبدًا
+Restart your life at 15|Skip ahead to 40§ترجع لعمر 15|تقفز لعمر 40
+No music for a year|No movies for a year§سنة بدون موسيقى|سنة بدون أفلام
 Sing instead of talking|Dance instead of walking§تغني بدل ما تتكلم|ترقص بدل ما تمشي
-Have a dragon the size of a cat|Have a cat the size of a horse§عندك تنين بحجم قطة|عندك قطة بحجم حصان
 Only breakfast food forever|Only dinner food forever§أكل الفطور طول العمر|أكل العشاء طول العمر
 Fly, but only knee-high|Be invisible, but only when alone§تطير بس على ارتفاع ركبتك|تختفي بس لما تكون وحدك
 Live in a treehouse|Live on a boat§تعيش في بيت على شجرة|تعيش في قارب
@@ -122,19 +128,14 @@ Know every language|Play every instrument§تعرف كل اللغات|تعزف �
 Meet your ancestors|Meet your great-grandchildren§تقابل أجدادك القدماء|تقابل أحفاد أحفادك
 Have a rewind button|Have a pause button§عندك زر رجوع بالزمن|عندك زر إيقاف الزمن
 Always ten minutes late|Always one hour early§دائمًا متأخر 10 دقائق|دائمًا مبكر ساعة
-Fight one giant goose|Fight fifty tiny geese§تواجه إوزة عملاقة|تواجه خمسين إوزة صغيرة
 No phone for a month|No sweets for a month§شهر بدون جوال|شهر بدون حلويات
-Hands for feet|Feet for hands§يدين مكان رجليك|رجلين مكان يديك
 Funniest in the room|Smartest in the room§أكثر واحد يضحّك|أذكى واحد بالقعدة
 Camp in the desert|Stay in a city hotel§تخييم بالبر|فندق بالمدينة
-Sneeze glitter|Burp bubbles§تعطس لمعة|تتجشأ فقاعات
 Eat a whole lemon|Eat a whole onion§تاكل ليمونة كاملة|تاكل بصلة كاملة
 Never wash dishes again|Never fold clothes again§ما تغسل صحون أبدًا|ما تطوي ملابس أبدًا
 A theme song when you walk in|A narrator for your whole day§موسيقى كلما دخلت مكان|معلّق يوصف يومك كله
-Swim in jelly|Swim in popcorn§تسبح في جيلي|تسبح في فشار
 Be a famous chef|Be a famous athlete§طباخ مشهور|رياضي مشهور
 A robot that cooks|A robot that cleans§روبوت يطبخ|روبوت ينظف
-Find a treasure map|Find a time machine§تلقى خريطة كنز|تلقى آلة زمن
 Tea forever|Coffee forever§شاي طول العمر|قهوة طول العمر
 Summer all year|Winter all year§صيف طول السنة|شتاء طول السنة
 Free travel for life|Free food for life§سفر مجاني للأبد|أكل مجاني للأبد
@@ -190,7 +191,6 @@ take a bow. You earned it.§انحنِ للجمهور، تستاهل.
 name who should have won instead.§قل لنا من كان المفروض يفوز بدلك.
 `),
 FORFEIT: L(`
-Do your best chicken walk across the room.§امشِ مشية الدجاجة من أول الغرفة لآخرها.
 Speak like a robot until the next game.§تكلم مثل الروبوت حتى اللعبة القادمة.
 Give everyone here a compliment.§امدح كل شخص موجود.
 Sing one line of any song, with feeling.§غنِّ سطرًا من أي أغنية، بإحساس.
