@@ -3,7 +3,7 @@ import { internalMutation, mutation, MutationCtx, query } from "./_generated/ser
 
 const GONE = 20_000; // a page silent for this long has left
 const MAX_PEERS = 40;
-const MAX_DATA = 6_000;
+const MAX_DATA = 16_000;
 const ID = /^[a-z0-9]{6,40}$/;
 const ROOM = /^family-[a-z]{4}$/;
 
