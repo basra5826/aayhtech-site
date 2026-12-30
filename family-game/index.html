@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Family Game — AAYHtech</title>
+<meta name="description" content="A free party game for friends and family: trivia, family votes and silly forfeits. Open a room, send the invitation, and play together from your phones.">
+<meta property="og:title" content="You are invited to Family Game">
+<meta property="og:description" content="Trivia, family votes and silly forfeits. Tap to join from your phone.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://aayhtech.com/family-game">
+<meta property="og:image" content="https://aayhtech.com/family-game/share.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Lilita+One&display=swap">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#ffc72e,#2a1748);--hill:light-dark(#f7a51c,#3a2163);--ink:light-dark(#2b1538,#fff3d6);--card:light-dark(#fff,#40276b);--line:light-dark(#2b1538,#e9d9ff);--pink:#d81f57;--soft:light-dark(#ffe08a,#52367f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--sky);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Lilita One",Figtree,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(44px,11vw,76px)}h2{font-size:clamp(25px,5vw,38px);text-wrap:balance}
+main{max-width:860px;margin:auto;padding:0 16px 48px}p{margin:0}
+button,input{font:inherit;color:inherit;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:8px 16px}
+button{font-weight:800;cursor:pointer}button:disabled{cursor:default;opacity:.55}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.go{background:var(--pink);color:#fff;border-color:var(--pink)}
+.card{background:var(--card);border-radius:22px;padding:clamp(16px,3.5vw,28px)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px}
+header button,header a{min-height:36px;padding:2px 10px;border:0;background:none;font-size:14px;color:inherit;font-weight:800;text-decoration:none}
+header a{line-height:32px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><a href="/">AAYHtech</a><button id="leave" hidden>Leave game</button><button id="snd" aria-pressed="true">Sound on</button></header>
+<style>
+.scene{position:relative;background:linear-gradient(transparent 68%,var(--hill) 68%);margin-bottom:22px}
+.wire{display:flex;justify-content:safe center;gap:4px;overflow-x:auto;max-width:900px;margin:auto;padding:22px 16px 12px;position:relative}
+.scene::before{content:"";position:absolute;left:0;right:0;top:109px;height:4px;background:var(--line)}
+.bird{flex:0 0 88px;text-align:center;font-size:14px;line-height:1.25;font-weight:600}
+.bird svg{display:block;width:84px;height:92px;margin:0 auto 46px;overflow:visible;transform-origin:50% 89px;transition:transform .45s cubic-bezier(.4,1.6,.6,1)}
+.bird b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bird.flip svg{transform:rotate(180deg) scale(.46)}.bird.hop svg{animation:hop .5s 3}.bird.gone{opacity:.4}
+.bird.lock svg{transform:scaleY(.9)}
+@keyframes hop{50%{transform:translateY(-16px)}}
+</style>
+<div class="scene"><div class="wire" id="wire"></div></div>
+<main>
+<style>
+#inv{display:grid;gap:12px;margin-bottom:18px}#inv button{flex:1 1 200px}#invt{width:100%;min-height:110px;font:inherit;color:inherit;background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:10px}
+</style>
+<section id="inv" class="card" hidden>
+ <h2>Invite friends</h2><p>They tap the link in your message and they are in. No account needed.</p>
+ <div class="row"><button class="go" id="share">Send invitation</button><button id="copyinv">Copy invitation</button></div>
+ <textarea id="invt" readonly aria-label="Invitation text" hidden></textarea>
+</section>
+<style>
+#home{display:grid;gap:18px}#home>.top{text-align:center}.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:14px}
+.ways .card{display:flex;flex-direction:column;gap:12px}.ways button{margin-top:auto}.ways h2{font-size:25px}
+.picks{display:flex;flex-wrap:wrap;gap:6px}.picks button{padding:3px;width:52px;height:56px;border-color:transparent;background:none}.picks button[aria-pressed=true]{border-color:var(--line);background:var(--soft)}.picks svg{width:100%;height:100%}
+label{font-weight:800;display:block;margin-bottom:4px}#code{width:100%;text-transform:uppercase;font-size:22px;font-weight:800}
+</style>
+<section id="home">
+ <div class="top"><h1>Family Game</h1><p>Quick trivia, family votes and silly forfeits. Made for a room full of people.</p></div>
+ <div class="card row" style="gap:20px">
+  <div style="flex:1 1 200px"><label for="name">Your name</label><input id="name" maxlength="14" autocomplete="off" placeholder="Robin" style="width:100%"></div>
+  <div style="flex:2 1 300px"><label id="pl">Your bird</label><div class="picks" id="picks" role="group" aria-labelledby="pl"></div></div>
+ </div>
+ <p id="msg" role="status" style="font-weight:800" hidden></p>
+ <div class="ways">
+  <div class="card"><h2>Host a game</h2><p>Open a room, then share the code with your friends.</p><button class="go" id="host" disabled>Connecting…</button></div>
+  <div class="card"><h2>Join a game</h2><div><label for="code">Room code</label><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"></div><button id="join" disabled>Join</button></div>
+  <div class="card"><h2>One device</h2><p>Pass it around. Each player gets their own questions.</p><button id="local">Set up players</button></div>
+ </div>
+</section>
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--sky);border-color:var(--ink)}.chips button{border-radius:22px}
+#game .card{display:grid;gap:14px}.roomcode{font-size:clamp(56px,16vw,96px);letter-spacing:.08em;color:light-dark(#d81f57,#ff8fb0)}
+.meta{display:flex;justify-content:space-between;gap:12px;font-weight:800}
+.time{height:14px;border-radius:7px;background:var(--soft);overflow:hidden}.time i{display:block;height:100%;width:100%;background:var(--pink);transform-origin:0 0}
+.ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.ans button{display:flex;gap:12px;align-items:center;text-align:start;min-height:68px;font-size:18px;line-height:1.25;color:#fff;border:4px solid transparent}
+.ans button:nth-child(4n+1){background:#c22147}.ans button:nth-child(4n+2){background:#1f5fc4}.ans button:nth-child(4n+3){background:#7a3fb8}.ans button:nth-child(4n){background:#a84a00}
+.ans em{flex:none;width:52px;height:52px;border-radius:50%;background:#fff;padding:6px}.ans em svg{display:block;width:100%;height:100%;overflow:visible}
+.say{background:var(--soft);border-radius:16px;padding:16px}.say p{font-size:18px;font-weight:600;margin-top:6px}
+.ans kbd{flex:none;font:400 20px "Lilita One",sans-serif;width:34px;height:34px;border-radius:50%;background:#fff;color:#2b1538;display:grid;place-items:center}
+.ans button:disabled{opacity:.4}.ans .mine:disabled{opacity:1;border-color:var(--line)}.ans .right:disabled{opacity:1;background:#0c7a43;border-color:var(--line)}
+.ans small{margin-inline-start:auto;font-size:14px;font-weight:800}
+.st{display:grid;grid-template-columns:28px minmax(70px,120px) 1fr 58px;gap:10px;align-items:center;font-weight:800}
+.st b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st i{height:22px;border-radius:6px;min-width:3px}.st span:last-child{text-align:end}
+details li{margin-bottom:8px}summary{font-weight:800;cursor:pointer;min-height:44px;padding-top:10px}
+</style>
+<section id="game" hidden aria-live="polite"></section>
+<p style="margin-top:24px;font-size:14px;text-align:center">Free, with no account. A nickname is fine: names and scores go only to the people in your room.</p>
+</main>
+<script src="/family-game/convex.js"></script><script src="/family-game/config.js"></script><script src="/family-game/live.js"></script>
+<script>
+{
+// Each question: [text, right answer, wrong, wrong, wrong]
+const BANK={
+'Science':[
+['Which planet spins on its side?','Uranus','Mars','Saturn','Venus'],
+['What gas do plants take in for photosynthesis?','Carbon dioxide','Oxygen','Nitrogen','Hydrogen'],
+['How many bones does a typical adult human have?','206','186','226','256'],
+['What is the chemical symbol for gold?','Au','Ag','Go','Gd'],
+['Which blood cells carry oxygen?','Red blood cells','White blood cells','Platelets','Plasma cells'],
+['What is the hardest natural mineral?','Diamond','Quartz','Topaz','Corundum'],
+['What force keeps planets in orbit?','Gravity','Magnetism','Friction','Air pressure'],
+['Which element has atomic number 1?','Hydrogen','Helium','Oxygen','Lithium'],
+['Roughly how long does sunlight take to reach Earth?','8 minutes','8 seconds','1 hour','1 day'],
+['What is the largest organ of the human body?','Skin','Liver','Lungs','Brain'],
+['What part of the cell holds most of its DNA?','Nucleus','Ribosome','Membrane','Vacuole'],
+['What unit measures electrical resistance?','Ohm','Volt','Ampere','Watt'],
+['Which planet has the shortest day?','Jupiter','Earth','Mercury','Mars'],
+['What does a pH of 7 mean?','Neutral','Acidic','Basic','Radioactive'],
+['What is the study of fungi called?','Mycology','Botany','Virology','Entomology'],
+['Which metal is liquid at room temperature?','Mercury','Lead','Tin','Zinc'],
+['How many bits are in a byte?','8','4','16','10']],
+'Geography':[
+['What is the capital of Australia?','Canberra','Sydney','Melbourne','Perth'],
+['Which two rivers run through Iraq?','Tigris and Euphrates','Nile and Jordan','Indus and Ganges','Danube and Rhine'],
+['What is the smallest country by area?','Vatican City','Monaco','San Marino','Malta'],
+['Which desert covers much of northern Africa?','Sahara','Gobi','Kalahari','Atacama'],
+['Which ocean is the largest?','Pacific','Atlantic','Indian','Arctic'],
+['What is the capital of Canada?','Ottawa','Toronto','Vancouver','Montreal'],
+['Mount Kilimanjaro is in which country?','Tanzania','Kenya','Ethiopia','Uganda'],
+['Which country has the most natural lakes?','Canada','Finland','Brazil','Russia'],
+['Which city sits on two continents?','Istanbul','Cairo','Athens','Moscow'],
+['Machu Picchu is in which country?','Peru','Chile','Bolivia','Mexico'],
+['What is the largest US state by area?','Alaska','Texas','California','Montana'],
+['Which country is shaped like a boot?','Italy','Greece','Portugal','Norway'],
+['What is the capital of Morocco?','Rabat','Casablanca','Marrakesh','Fez'],
+['Which sea lies between Europe and Africa?','Mediterranean','Baltic','Caspian','Red'],
+['What is the largest island in the world?','Greenland','Madagascar','Borneo','New Guinea'],
+['What currency does Japan use?','Yen','Won','Yuan','Baht'],
+['Which country has Reykjavik as its capital?','Iceland','Norway','Denmark','Estonia']],
+'History':[
+['In which year did people first walk on the Moon?','1969','1959','1972','1965'],
+['Who were the builders of Machu Picchu?','The Inca','The Maya','The Aztecs','The Olmec'],
+['In which ancient land was cuneiform writing developed?','Mesopotamia','Greece','Rome','Japan'],
+['The Rosetta Stone helped scholars read what?','Egyptian hieroglyphs','Viking runes','Mayan glyphs','Linear A'],
+['Which volcano buried Pompeii?','Vesuvius','Etna','Stromboli','Krakatoa'],
+['Who was the first woman to win a Nobel Prize?','Marie Curie','Ada Lovelace','Rosalind Franklin','Jane Addams'],
+['In which year did the Titanic sink?','1912','1905','1920','1898'],
+['Which trade route linked China to the Mediterranean?','The Silk Road','The Amber Road','The Appian Way','The Oregon Trail'],
+['Who invented the movable-type printing press in Europe?','Johannes Gutenberg','Isaac Newton','Galileo Galilei','James Watt'],
+['Who was the first person in space?','Yuri Gagarin','Neil Armstrong','Alan Shepard','John Glenn'],
+['Which empire built the Colosseum?','Roman','Ottoman','Persian','Byzantine'],
+['The Wright brothers first flew a powered plane in which year?','1903','1893','1913','1923'],
+['Which wonder of the ancient world still stands?','Great Pyramid of Giza','Colossus of Rhodes','Lighthouse of Alexandria','Temple of Artemis'],
+['The Renaissance began in which country?','Italy','France','England','Spain'],
+['In which year did the Berlin Wall fall?','1989','1979','1991','1985'],
+['Baghdad\'s House of Wisdom was a center of what?','Learning and translation','Shipbuilding','Coin making','Horse racing'],
+['Who wrote notes on Babbage\'s Analytical Engine?','Ada Lovelace','Mary Shelley','Grace Hopper','Jane Austen']],
+'Arts and screen':[
+['Who painted the Mona Lisa?','Leonardo da Vinci','Michelangelo','Raphael','Donatello'],
+['How many strings does a standard violin have?','4','5','6','7'],
+['Who wrote Romeo and Juliet?','William Shakespeare','Charles Dickens','John Milton','Geoffrey Chaucer'],
+['In Finding Nemo, what kind of fish is Nemo?','Clownfish','Blue tang','Pufferfish','Goldfish'],
+['Which artist cut off part of his ear?','Vincent van Gogh','Claude Monet','Pablo Picasso','Salvador Dalí'],
+['How many keys are on a standard piano?','88','76','92','100'],
+['Who composed The Four Seasons?','Vivaldi','Mozart','Bach','Chopin'],
+['Which film has a ship hitting an iceberg?','Titanic','Jaws','Cast Away','Waterworld'],
+['Who created Sherlock Holmes?','Arthur Conan Doyle','Agatha Christie','Edgar Allan Poe','Ian Fleming'],
+['Origami is the art of folding what?','Paper','Cloth','Metal','Leaves'],
+['Which narrator tells the tales of One Thousand and One Nights?','Scheherazade','Morgiana','Cleopatra','Penelope'],
+['What is the name of the toy cowboy in Toy Story?','Woody','Buzz','Rex','Hank'],
+['Who sculpted the statue of David in Florence\'s Accademia?','Michelangelo','Bernini','Rodin','Donatello'],
+['Which director made Jurassic Park?','Steven Spielberg','James Cameron','George Lucas','Ridley Scott'],
+['Which instrument has pedals, strings and no keys?','Harp','Organ','Accordion','Harpsichord'],
+['Frankenstein was written by whom?','Mary Shelley','Bram Stoker','Emily Brontë','H. G. Wells'],
+['Mixing blue and yellow paint makes what color?','Green','Purple','Orange','Brown']],
+'Sport and games':[
+['How many players does a soccer team have on the pitch?','11','10','9','12'],
+['How many squares are on a chessboard?','64','49','81','100'],
+['How many rings are on the Olympic flag?','5','4','6','7'],
+['In which sport can you score a slam dunk?','Basketball','Volleyball','Tennis','Handball'],
+['How long is a marathon?','26.2 miles','24 miles','20.5 miles','30 miles'],
+['Which chess piece moves in an L shape?','Knight','Bishop','Rook','Queen'],
+['What is a score of zero called in tennis?','Love','Duck','Nil','Blank'],
+['Which country won the first men\'s soccer World Cup?','Uruguay','Brazil','Italy','Argentina'],
+['What is a perfect score in ten-pin bowling?','300','200','250','400'],
+['How many holes are in a standard round of golf?','18','9','12','21'],
+['Which plumber is Nintendo\'s mascot?','Mario','Luigi','Wario','Sonic'],
+['How many dots are on a standard die in total?','21','18','20','24'],
+['Which sport is played at Wimbledon?','Tennis','Cricket','Rugby','Polo'],
+['In Minecraft, which mob hisses and explodes?','Creeper','Zombie','Enderman','Skeleton'],
+['How many points is a free throw worth in basketball?','1','2','3','4'],
+['Sumo wrestling comes from which country?','Japan','China','Mongolia','Korea'],
+['How many cards are in a standard deck, without jokers?','52','48','54','50']],
+'Food and nature':[
+['What is the main ingredient of hummus?','Chickpeas','Lentils','Fava beans','Eggplant'],
+['How many hearts does an octopus have?','3','1','2','8'],
+['Which spice comes from crocus flowers?','Saffron','Turmeric','Paprika','Cumin'],
+['What is the fastest land animal?','Cheetah','Lion','Pronghorn','Greyhound'],
+['Which nut goes into traditional marzipan?','Almond','Walnut','Cashew','Hazelnut'],
+['What do you call a group of crows?','A murder','A parliament','A gaggle','A pride'],
+['Which bird lays the largest egg?','Ostrich','Emu','Albatross','Condor'],
+['Dates grow on what kind of plant?','Palm','Vine','Cactus','Bush'],
+['How many legs does a spider have?','8','6','10','12'],
+['What is the largest animal ever known to live?','Blue whale','African elephant','Megalodon','Giant squid'],
+['Which fruit has its seeds on the outside?','Strawberry','Blueberry','Kiwi','Fig'],
+['Which mammal can truly fly?','Bat','Flying squirrel','Colugo','Sugar glider'],
+['What is tofu made from?','Soybeans','Rice','Milk','Peas'],
+['What do caterpillars turn into?','Butterflies or moths','Beetles','Dragonflies','Worms'],
+['Which bird can fly backwards?','Hummingbird','Eagle','Sparrow','Owl'],
+['What do bees collect to make honey?','Nectar','Sap','Dew','Pollen only'],
+['Sushi rice is usually seasoned with what?','Vinegar','Soy sauce','Butter','Lemon juice']]};
+// Family votes: everyone picks a player. The most popular pick wins.
+const WHO=['laugh at the wrong moment','get lost with a map in their hand','eat the last slice and say nothing','fall asleep during a movie','become famous by accident','talk to animals as if they answer','forget why they walked into the room','win an argument with a wall','burn toast','cry at a commercial','survive on a desert island','show up an hour late','spend all their money on snacks','sing loudly with the wrong words','adopt ten cats','get stuck in a costume','tell the same story twice in one night','text the wrong person','befriend a stranger in a line','lose their phone while holding it','cheat at a board game','start dancing first at a party','read the last page of a book first','pack three suitcases for one night'];
+// Would you rather: match the crowd to score.
+const RATHER=[['Always have to sing instead of talk','Always have to dance instead of walk'],['Have a pet dragon the size of a cat','Have a pet cat the size of a horse'],['Only eat breakfast food forever','Only eat dinner food forever'],['Be able to fly, but only knee-high','Be invisible, but only when nobody looks'],['Live in a treehouse','Live on a boat'],['Have spaghetti for hair','Have maple syrup for sweat'],['Know every language','Play every instrument'],['Go back and meet your ancestors','Go forward and meet your great-grandchildren'],['Have a rewind button','Have a pause button'],['Always be ten minutes late','Always be an hour early'],['Fight one goose the size of a car','Fight fifty geese the size of mice'],['Give up phones for a month','Give up sweets for a month'],['Have hands for feet','Have feet for hands'],['Be the funniest person in the room','Be the smartest person in the room'],['Camp in the mountains','Stay in a big city hotel'],['Sneeze glitter','Burp bubbles'],['Eat a whole lemon','Eat a whole raw onion'],['Never wash dishes again','Never do laundry again'],['Have a theme song that plays when you walk in','Have a narrator who describes your day'],['Swim in a pool of jelly','Swim in a pool of popcorn'],['Be a famous chef','Be a famous athlete'],['Have a robot that cooks','Have a robot that cleans'],['Talk like a pirate for a day','Talk like a robot for a day'],['Find a treasure map','Find a time machine']];
+const DEFEND=['defend yourself in 20 seconds.','tell everyone about the last time it happened.','act it out for the group.','take a bow. You earned it.','name the person who should have won.'];
+const FORFEIT=['do your best chicken walk across the room','speak like a pirate until the next game','give everyone a compliment','sing one line of any song, with feeling','do an impression of someone here until they guess who','bring everyone a drink or a snack','tell your worst joke with a straight face','balance something on your head for 20 seconds','dance with no music for 15 seconds','say the alphabet backwards, as far as you can','be the group photographer for the next photo','speak only in questions for two minutes'];
+const TRIV=Object.keys(BANK),CATS=['Most likely to','Would you rather',...TRIV];
+const Q=[...TRIV.flatMap((c,k)=>BANK[c].map(q=>({k:k+2,t:'t',q:q[0],o:q.slice(1)}))),...WHO.map(w=>({k:0,t:'w',q:`Who is most likely to ${w}?`,o:[]})),...RATHER.map(o=>({k:1,t:'r',q:'Would you rather…',o}))];
+const COL=['#e23b5a','#1c86d1','#8a4fd0','#0f9b8e','#f06a1d','#d14fa5','#4a5bd4','#7b4b2a'];
+const SHOW=7,$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const rid=()=>Math.random().toString(36).slice(2,10);
+const store=(s,k,v)=>{try{if(v===undefined)return JSON.parse(s().getItem(k));v===null?s().removeItem(k):s().setItem(k,JSON.stringify(v))}catch{return null}};
+const LS=()=>localStorage,SS=()=>sessionStorage;
+const rng=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(),16777619);return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const shuffle=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cleanName=n=>String(n??'').replace(/[\p{C}]/gu,'').trim().slice(0,14)||'Bird';
+const bird=(c,mood='')=>{const f=COL[c]||COL[0],cr=['M38 16q4-14 10-12q-2 6 0 12z','M34 18q-6-12 4-16q2 8 6 4q4-8 8 0q-2 6-4 12z','','M40 14q14-16 22-8q-10 2-12 12z'][c%4];
+return `<svg viewBox="0 0 84 92" aria-hidden="true"><path d="${cr}" fill="${f}"/><path d="M14 54L-2 74l22-4z" fill="${f}"/><path d="M34 78v11m14-11v11" stroke="#f79a0c" stroke-width="5" stroke-linecap="round"/><path d="M10 52C10 26 26 12 44 12s30 14 30 36-12 34-32 34S10 72 10 52z" fill="${f}"/><path d="M10 52c0 20 12 30 32 30 14 0 24-7 29-18-12 10-46 12-61-12z" fill="#000" opacity=".18"/><ellipse cx="50" cy="62" rx="17" ry="16" fill="#fff" opacity=".85"/><path d="M72 36l14 6-15 7z" fill="#ffb01f" stroke="#2b1538" stroke-width="1.5"/>${mood==='lock'?'<path d="M50 35q7 6 14 0" fill="none" stroke="#2b1538" stroke-width="3.5" stroke-linecap="round"/>':'<circle cx="57" cy="34" r="9" fill="#fff"/><circle cx="60" cy="34" r="4.5" fill="#2b1538"/>'}<path d="${mood==='hop'?'M16 54Q2 30 6 14q22 12 26 38z':'M16 48q18-6 22 10-4 14-18 12-8-10-4-22z'}" fill="#000" opacity=".28"/></svg>`};
+let ac,sound=store(LS,'bb-sound')??true;
+const beep=(...f)=>{if(!sound)return;try{ac??=new AudioContext();ac.resume();f.forEach((x,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type='triangle';o.frequency.value=x;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.21)})}catch{}};
+
+// ---- state. G is the game everyone sees; the peer with the highest rev runs it.
+let mode='home',G=null,R=null,lobby=null,code='',host=false,players=[],known={},t0=0,phaseKey='',viewKey='',wireKey='',claimAt=0,lookAt=0,busy=false;
+let me={pid:rid(),name:'',c:Math.floor(Math.random()*8),a:{},gid:''};
+const pref=store(LS,'bb-me');if(pref){me.name=cleanName(pref.name);if(me.name==='Bird')me.name='';me.c=COL[pref.c]?pref.c:0}
+const fresh=()=>({id:rid(),rev:1,phase:'lobby',n:0,qs:[],sec:15,count:10,cats:CATS.map(()=>1),pl:[],win:{}});
+const okGame=g=>{if(!g||typeof g!=='object'||typeof g.id!=='string'||!Number.isFinite(g.rev)||!['lobby','q','r','end'].includes(g.phase)||![10,15,25].includes(g.sec)||![5,10,15,20].includes(g.count)||!Array.isArray(g.cats)||g.cats.length!==CATS.length||!Array.isArray(g.pl)||g.pl.length>12||!g.pl.every(p=>Array.isArray(p)&&typeof p[0]==='string')||!g.win||typeof g.win!=='object'||!Array.isArray(g.qs)||g.qs.length>20||!g.qs.every(i=>Q[i]))return false;return g.phase==='lobby'||(Number.isInteger(g.n)&&g.n>=0&&g.n<g.qs.length)};
+const order=(g,i)=>{const q=Q[g.qs[i]];return q.t==='t'?shuffle([0,1,2,3],rng(g.id+i)):(q.t==='w'?g.pl:q.o).map((_,j)=>j)};
+const opt=(q,o)=>q.t==='w'?cleanName(G.pl[o]?.[1]):q.o[o];
+const wins=i=>Q[G.qs[i]].t==='t'?[0]:Array.isArray(G.win[i])?G.win[i]:[];
+// The top vote, or nothing if nobody agreed with anybody.
+const tally=()=>{const c={};players.forEach(p=>{const a=ansOf(p,G.n);if(a)c[a[0]]=(c[a[0]]||0)+1});const m=Math.max(0,...Object.values(c));return m<2?[]:Object.keys(c).filter(k=>c[k]===m).map(Number)};
+const reveal=()=>pub({phase:'r',...(Q[G.qs[G.n]].t==='t'?{}:{win:{...G.win,[G.n]:tally()}})});
+const cast=()=>players.filter(p=>p.here!==false).slice(0,12).map(p=>[p.pid,p.name,p.c]);
+const showFor=()=>Q[G.qs[G.n]].t==='w'&&wins(G.n).length?25:SHOW;
+const el=()=>(Date.now()-t0)/1000;
+const turn=()=>mode==='local'?players[G.n%players.length]:null;
+const ansOf=(p,i)=>{const a=p.gid===G.id&&p.a?p.a[i]:null;return Array.isArray(a)&&Number.isInteger(a[0])&&a[0]>=0&&a[0]<12?[a[0],Math.min(G.sec*1000,Math.max(0,+a[1]||0))]:null};
+const score=p=>{let s=0,streak=0,last=0,right=0;const top=G.phase==='r'||G.phase==='end'?G.n:G.n-1;
+ if(G.phase!=='lobby')for(let i=0;i<=top;i++){if(mode==='local'&&players[i%players.length]!==p)continue;const a=ansOf(p,i);last=0;if(a&&wins(i).includes(a[0])){last=Q[G.qs[i]].t!=='t'?700:500+Math.round(500*(1-a[1]/G.sec/1000))+Math.min(streak,3)*100;streak++;right++}else streak=0;s+=last}
+ return{s,streak,last,right}};
+const save=()=>mode==='net'&&store(SS,'bb-s',{code,pid:me.pid,a:me.a,gid:me.gid,g:G});
+
+// ---- live room
+const send=p=>R?.presence(p).catch(()=>{});
+const pub=ch=>{G={...G,...ch,rev:G.rev+1};host=true;if(mode==='net')send({g:G});changed()};
+const sync=()=>{if(!R)return;const ps=R.peers();let best=null,bp=null;const now={};
+ for(const p of ps){const d=p.presence;if(typeof d.pid==='string'){const pid=d.pid.slice(0,20);now[pid]={pid,name:cleanName(d.name),c:COL[d.c]?d.c:0,a:d.a,gid:d.gid,here:true}}
+  const g=p.sameTab&&host?G:d.g;if(okGame(g)&&(!best||g.rev>best.rev||(g.rev===best.rev&&p.peer<bp.peer))){best=g;bp=p}}
+ for(const k in known)known[k].here=false;Object.assign(known,now);
+ known[me.pid]={...me,here:true};
+ if(best&&(!G||best.rev>=G.rev)){claimAt=0;lookAt=0;const mine=bp.sameTab;if(host&&!mine)send({g:null});host=mine;G=best}
+ else if(!best&&G&&!host&&!claimAt)claimAt=Date.now()+2500+rank()*1500;
+ changed()};
+const rank=()=>Object.values(known).filter(p=>p.here).map(p=>p.pid).sort().indexOf(me.pid);
+const changed=()=>{if(!G)return render();
+ if(mode==='net'){if(me.gid!==G.id){me.a={};me.gid=G.id;known[me.pid]={...me,here:true};send({a:{},gid:G.id})}
+  players=Object.values(known).filter(p=>p.here||(p.gid===G.id&&G.phase!=='lobby')).sort((a,b)=>a.pid<b.pid?-1:1)}
+ const k=G.id+G.phase+G.n;if(k!==phaseKey){phaseKey=k;t0=Date.now();
+  if(G.phase==='r'){const p=turn()||known[me.pid],a=ansOf(p,G.n);a&&wins(G.n).includes(a[0])?beep(660,880):beep(220,165)}if(G.phase==='q')beep(440);if(G.phase==='end')beep(523,659,784,1047)}
+ save();render()};
+const enter=async(c,g,saved)=>{if(busy||!lobby)return;busy=true;say('');
+ try{const r=await lobby.join('family-'+c.toLowerCase());R=r;code=c;mode='net';known={};G=null;host=false;claimAt=0;phaseKey='';lookAt=Date.now()+6000;
+  if(saved){me.pid=saved.pid;me.a=saved.a||{};me.gid=saved.gid}else{me.a={};me.gid=''}
+  known[me.pid]={...me,here:true};
+  await r.presence({pid:me.pid,name:me.name,c:me.c,a:me.a,gid:me.gid,g:g||null});
+  if(g){G=g;host=true;lookAt=0}else if(saved&&okGame(saved.g)){G=saved.g;lookAt=0;claimAt=Date.now()+4000}
+  r.onPeers(sync,()=>quit('The connection to this room ended. Join again with code '+c+'.'));
+  try{location.hash='play-'+c.toLowerCase()}catch{}
+  sync()}catch(e){mode='home';R=null;say('Could not reach the room. Check your internet and try again.')}
+ busy=false;render()};
+const quit=m=>{const r=R;R=null;r?.leave().catch(()=>{});mode='home';G=null;host=false;players=[];known={};phaseKey=viewKey='';me.pid=rid();store(SS,'bb-s',null);try{location.hash=''}catch{}say(m||'');render()};
+const say=m=>{$('msg').textContent=m;$('msg').hidden=!m};
+
+// ---- moves
+const start=()=>{const n=mode==='local'?Math.min(20,Math.max(1,Math.ceil(G.count/players.length))*players.length):G.count;
+ const recent=store(LS,'bb-used')||[],here=cast().length,ok=q=>G.cats[q.k]&&(q.t==='t'||(mode==='net'&&here>=(q.t==='w'?3:2)));
+ const size=mode==='local'?Math.floor(n/players.length)*players.length:n;
+ // Take turns between topics so every game is a mix.
+ const piles=shuffle(CATS.map((_,k)=>shuffle(Q.map((q,i)=>i).filter(i=>Q[i].k===k&&ok(Q[i])),Math.random).sort((x,y)=>recent.includes(x)-recent.includes(y))).filter(x=>x.length),Math.random);
+ if(!piles.length)return;
+ let qs=[];while(qs.length<size&&piles.some(x=>x.length))for(const x of piles)if(x.length&&qs.length<size)qs.push(x.shift());
+ if(mode==='local')qs.length=Math.floor(qs.length/players.length)*players.length;
+ store(LS,'bb-used',[...qs,...recent].slice(0,60));players.forEach(p=>{if(mode==='local'){p.a={};p.gid=G.id}});
+ pub({qs,n:0,win:{},pl:cast(),phase:mode==='local'?'pass':'q'})};
+const next=()=>G.n+1<G.qs.length?pub({n:G.n+1,pl:cast(),phase:mode==='local'?'pass':'q'}):pub({phase:'end'});
+const answer=o=>{if(G?.phase!=='q'||el()>G.sec)return;const p=turn()||me;if(ansOf(p,G.n))return;p.a={...p.a,[G.n]:[o,Math.round(el()*1000)]};
+ if(mode==='local')return pub({phase:'r'});known[me.pid]={...me,here:true};beep(520);send({a:me.a});changed()};
+setInterval(()=>{const now=Date.now();
+ if(mode==='net'){if(lookAt&&now>lookAt&&!G)return quit('No game is open with code '+code+'. Check the code, or host your own.');
+  if(claimAt&&now>claimAt&&G){claimAt=0;pub({})}}
+ if(!G)return;const e=el();
+ if(G.phase==='q'){const b=$('bar');if(b)b.style.transform=`scaleX(${Math.max(0,1-e/G.sec)})`;const s=$('secs');if(s)s.textContent=Math.max(0,Math.ceil(G.sec-e))+' s';
+  if(e>G.sec)document.querySelectorAll('.ans button').forEach(x=>x.disabled=true)}
+ // The host moves the game on; if the host's device sleeps, the next bird takes over.
+ const late=host?0:5+rank()*2;
+ if(mode==='local'){if(G.phase==='q'&&e>G.sec)pub({phase:'r'})}
+ else if(G.phase==='q'){const h=players.filter(p=>p.here);if(e>G.sec+.8+late||(host&&e>.6&&h.length&&h.every(p=>ansOf(p,G.n))))reveal()}
+ else if(G.phase==='r'&&e>showFor()+late)next()},100);
+
+// ---- drawing
+const chips=(id,list,on)=>`<div class="chips" data-set="${id}">${list.map(([v,t])=>`<button data-v="${v}" aria-pressed="${!!on(v)}">${t}</button>`).join('')}</div>`;
+const settings=()=>`<div><b>Rounds</b>${mode==='net'?'<p>Most likely to needs 3 players. Would you rather needs 2.</p>':''}${chips('cats',CATS.map((c,i)=>[i,c]).slice(mode==='local'?2:0),i=>G.cats[i])}<b>${mode==='local'?'Questions in total, about':'Questions'}</b>${chips('count',[5,10,15,20].map(n=>[n,n]),n=>G.count===n)}<b>Time to answer</b>${chips('sec',[10,15,25].map(n=>[n,n+' seconds']),n=>G.sec===n)}</div>`;
+const board=()=>{const r=players.map(p=>({p,...score(p)})).sort((a,b)=>b.s-a.s),m=Math.max(1,r[0]?.s||0);
+ return r.map(x=>`<div class="st"><span>${1+r.filter(y=>y.s>x.s).length}</span><b>${esc(x.p.name)}</b><i style="background:${COL[x.p.c]};width:${x.s/m*100}%"></i><span>${x.s}</span></div>`).join('')};
+const views={
+ lobby(){if(mode==='local')return `<div class="card"><h2>Who is playing?</h2><div class="chips">${players.map((p,i)=>`<button data-act="drop" data-i="${i}" aria-label="Remove ${esc(p.name)}">${esc(p.name)} ×</button>`).join('')}</div>
+  <form class="row" id="addf"><input id="addn" maxlength="14" autocomplete="off" aria-label="Player name" placeholder="Player name" style="flex:1 1 160px"><button ${players.length>7?'disabled':''}>Add player</button></form>${settings()}<button class="go" data-act="start" ${players.length<2?'disabled':''}>${players.length<2?'Add at least 2 players':'Start game'}</button></div>`;
+  const n=players.length;return `<div class="card"><p><b>Room code</b></p><div class="roomcode big">${esc(code)}</div><p>Friends can tap your invitation link, or open aayhtech.com/family-game and enter this code.</p><div class="row"><button data-act="copy">Copy code</button><span>${n===1?'You are the only bird here so far.':n+' birds on the wire.'}</span></div>
+  ${host?settings()+`${(c=>`<button class="go" data-act="start" ${c?'':'disabled'}>${!c?'These rounds need more players':n===1?'Start solo':'Start game'}</button>`)(G.cats.some((x,k)=>x&&(k>1||n>=(k?2:3))))}`:`<p><b>${G.count} questions, ${G.sec} seconds each. Waiting for the host to start.</b></p>`}</div>`},
+ pass(){const p=turn();return `<div class="card" style="justify-items:start"><p><b>Question ${G.n+1} of ${G.qs.length}</b></p><h2>Pass to ${esc(p.name)}</h2><p>The clock starts when you press the button.</p><button class="go" data-act="ready">I am ready</button></div>`},
+ q(){const q=Q[G.qs[G.n]],p=turn()||me,a=ansOf(p,G.n),rev=G.phase==='r',sc=score(p),w=wins(G.n),hit=a&&w.includes(a[0]),soc=q.t!=='t';
+  const votes=o=>players.filter(x=>{const y=ansOf(x,G.n);return y&&y[0]===o}).length;
+  return `<div class="card"><div class="meta"><span>${CATS[q.k]}, ${G.n+1} of ${G.qs.length}</span><span id="secs">${rev?'':G.sec+' s'}</span></div>${rev?'':'<div class="time"><i id="bar"></i></div>'}<h2>${esc(q.q)}</h2>${soc&&!rev&&!a?`<p>${q.t==='w'?'Vote for a player. You can vote for yourself.':'Pick what you think most people will pick.'} Matching the crowd scores.</p>`:''}
+  <div class="ans">${order(G,G.n).map((o,i)=>`<button data-o="${o}" class="${a&&a[0]===o?'mine ':''}${rev&&w.includes(o)?'right':''}" ${a||rev?'disabled':''}>${q.t==='w'?`<em>${bird(COL[G.pl[o][2]]?G.pl[o][2]:0)}</em>`:`<kbd>${'ABCD'[i]}</kbd>`}<span>${esc(opt(q,o))}</span>${rev&&mode==='net'&&votes(o)?`<small>${votes(o)} picked</small>`:''}</button>`).join('')}</div>
+  ${rev?`${q.t==='w'&&w.length?`<div class="say"><h2>The people have spoken: ${w.map(o=>esc(opt(q,o))).join(' and ')}</h2><p>${w.length>1?'All of you, ':esc(opt(q,w[0]))+', '}${DEFEND[Math.floor(rng(G.id+'d'+G.n)()*DEFEND.length)]}</p></div>`:''}<h2>${!a?'Out of time':hit?`${soc?'You matched the crowd!':'Right!'} +${sc.last}`:soc?w.length?'You went your own way':'Nobody agreed. No points!':'Not this time'}</h2>${sc.streak>1?`<p><b>${sc.streak} in a row</b></p>`:''}${board()}${host?`<button class="go" data-act="next">${G.n+1<G.qs.length?'Next question':'See results'}</button>`:''}`:a?'<p><b>Locked in. Waiting for the others.</b></p>':''}</div>`},
+ r(){return views.q()},
+ end(){const r=players.map(p=>({p,...score(p)})).sort((a,b)=>b.s-a.s),w=r.filter(x=>x.s===r[0].s);
+  return `<div class="card"><h2>${!r[0].s?'Nobody scored. Rematch?':players.length===1?`You scored ${r[0].s}`:w.length>1?`A tie: ${w.map(x=>esc(x.p.name)).join(' and ')}`:`${esc(w[0].p.name)} wins`}</h2>${board()}${(l=>players.length>1&&l.s<r[0].s?`<div class="say"><h2>Forfeit for ${esc(l.p.name)}</h2><p>Last place has to ${FORFEIT[Math.floor(rng(G.id+'f')()*FORFEIT.length)]}.</p></div>`:'')(r.filter(x=>x.p.here!==false).at(-1)||r[0])}
+  ${host?'<button class="go" data-act="again">Play again</button>':'<p><b>Stay here for the next game. The host can start one.</b></p>'}<details><summary>Review the answers</summary><ol>${G.qs.map((i,j)=>`<li>${esc(Q[i].q)}<br><b>${Q[i].t==='t'?esc(Q[i].o[0]):wins(j).length?Q[i].t==='w'?'The group agreed':wins(j).map(o=>esc(Q[i].o[o])).join(' and '):'Nobody agreed'}</b></li>`).join('')}</ol></details></div>`}};
+const drawWire=()=>{let h;if(mode==='home')h=[0,1,2,4].map(c=>`<div class="bird">${bird(c)}</div>`).join('');
+ else h=players.map(p=>{let m='',sub='';if(G){const a=G.phase!=='lobby'&&ansOf(p,G.n),act=mode==='net'||turn()===p;
+   if(G.phase==='q'&&a)m='lock';if(G.phase==='r'&&act)m=a&&wins(G.n).includes(a[0])?'hop':'flip';if(G.phase!=='lobby')sub=score(p).s}
+   return `<div class="bird ${m} ${p.here===false?'gone':''}">${bird(p.c,m)}<b>${esc(p.name)}${mode==='net'&&p.pid===me.pid?' (you)':''}</b>${sub}</div>`}).join('');
+ if(h!==wireKey){wireKey=h;$('wire').innerHTML=h}};
+const render=()=>{const home=mode==='home';$('inv').hidden=!(mode==='net'&&G?.phase==='lobby');$('home').hidden=!home;$('game').hidden=home;$('leave').hidden=home;drawWire();if(home)return;
+ const h=G?views[G.phase]():`<div class="card"><h2>Finding room ${esc(code)}…</h2></div>`;
+ if(h!==viewKey){viewKey=h;const f=document.activeElement,k=f?.closest?.('#game')&&(f.dataset.act?`[data-act="${f.dataset.act}"]`:f.dataset.v&&`[data-set="${f.parentNode.dataset.set}"] [data-v="${f.dataset.v}"]`),txt=$('addn')?.value,op=$('game').querySelector('details')?.open;
+  $('game').innerHTML=h;if(txt&&$('addn'))$('addn').value=txt;if(op&&$('game').querySelector('details'))$('game').querySelector('details').open=true;if(k)$('game').querySelector(k)?.focus()}};
+const picks=()=>{$('picks').innerHTML=COL.map((_,c)=>`<button data-c="${c}" aria-label="Bird ${c+1}" aria-pressed="${c===me.c}">${bird(c)}</button>`).join('')};
+const keep=()=>store(LS,'bb-me',{name:me.name,c:me.c});
+const named=()=>{me.name=$('name').value.trim()?cleanName($('name').value):'';if(!me.name){say('Type your name first.');$('name').focus();return false}keep();return true};
+
+// ---- controls
+const link=()=>location.origin+'/family-game#play-'+code.toLowerCase();
+const invite=()=>`${me.name||'A friend'} invited you to play Family Game! Tap the link, type your name and join. Room code: ${code}`;
+$('share').hidden=!navigator.share;$('share').onclick=()=>navigator.share({title:'Family Game',text:invite(),url:link()}).catch(()=>{});
+$('copyinv').onclick=()=>{const b=$('copyinv'),t=$('invt');t.value=invite()+'\n'+link();navigator.clipboard.writeText(t.value).then(()=>{b.textContent='Invitation copied';setTimeout(()=>b.textContent='Copy invitation',2500)},()=>{t.hidden=false;t.focus();t.select()})};
+$('name').value=me.name;picks();
+$('name').oninput=()=>{me.name=$('name').value.trim();keep()};
+$('picks').onclick=e=>{const b=e.target.closest('button');if(b){me.c=+b.dataset.c;keep();picks();$('picks').children[me.c].focus()}};
+$('host').onclick=()=>{if(named())enter(Array.from({length:4},()=>'BCDFGHJKLMNPRSTVWXZ'[Math.floor(Math.random()*19)]).join(''),fresh())};
+const joinCode=c=>{c=c.trim().toUpperCase();if(!named())return;/^[A-Z]{4}$/.test(c)?enter(c):say('A room code is 4 letters.')};
+$('join').onclick=()=>joinCode($('code').value);$('code').onkeydown=e=>{if(e.key==='Enter'&&!$('join').disabled)joinCode($('code').value)};
+$('local').onclick=()=>{mode='local';G=fresh();host=true;players=me.name?[{pid:rid(),name:cleanName(me.name),c:me.c,a:{},gid:''}]:[];say('');changed();$('addn')?.focus()};
+$('leave').onclick=()=>quit();
+const sndL=()=>{$('snd').textContent=sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',sound)};sndL();
+$('snd').onclick=()=>{sound=!sound;store(LS,'bb-sound',sound);sndL();beep(660)};
+$('game').onsubmit=e=>{e.preventDefault();const i=$('addn'),n=i.value.trim();if(!n||players.length>7)return;i.value='';players.push({pid:rid(),name:cleanName(n),c:COL.findIndex((_,c)=>!players.some(p=>p.c===c)),a:{},gid:''});changed();$('addn').focus()};
+$('game').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||!G)return;const d=b.dataset;
+ if(d.o)return answer(+d.o);
+ if(d.act==='copy')return navigator.clipboard.writeText(code).then(()=>b.textContent='Copied',()=>b.textContent='Code: '+code);
+ if(d.act==='drop'){players.splice(+d.i,1);return changed()}
+ if(!host)return;
+ if(d.v){const s=b.parentNode.dataset.set,v=+d.v;if(s==='cats'){const c=G.cats.map((x,i)=>i===v?+!x:x);if(c.slice(mode==='local'?2:0).some(Boolean))pub({cats:c})}else pub({[s]:v})}
+ if(d.act==='start')start();if(d.act==='ready')pub({phase:'q'});if(d.act==='next'&&G.phase==='r')next();
+ if(d.act==='again')pub({id:rid(),phase:'lobby',n:0,qs:[],win:{},pl:[]})};
+addEventListener('keydown',e=>{if(G?.phase!=='q'||e.metaKey||e.ctrlKey||e.altKey)return;const i='abcd'.indexOf(e.key.toLowerCase()),j=i>=0?i:'1234'.indexOf(e.key);if(j>=0&&e.key.length===1)$('game').querySelectorAll('.ans button')[j]?.click()});
+const want=(location.hash.match(/^#play-([a-z]{4})$/)||[])[1];const hello=()=>want?`You are invited to room ${want.toUpperCase()}. Type your name, then tap Join.`:'';if(want){$('code').value=want.toUpperCase();say(hello())}
+render();
+lobby=window.liveRooms?.()||null;
+if(!lobby){$('host').textContent='Live rooms open soon';$('host').disabled=$('join').disabled=true;say('Live rooms are not open yet. One device works right now.')}
+else{$('host').textContent='Host a game';$('host').disabled=$('join').disabled=false;const s=store(SS,'bb-s');if(s&&s.code&&me.name&&(!want||want.toUpperCase()===s.code))enter(s.code,null,s)}
+addEventListener('hashchange',()=>{const w=(location.hash.match(/^#play-([a-z]{4})$/)||[])[1];if(w&&mode==='home'){$('code').value=w.toUpperCase();say(`You are invited to room ${w.toUpperCase()}. Type your name, then tap Join.`)}});
+}
+</script></body></html>
