@@ -1,5 +1,5 @@
-// Paste your Convex deployment URL here, between the quotes.
+// The Convex production deployment for the family-game project.
 // It is public by design and safe in a website. Never paste a deploy key here.
 window.FAMILY_GAME = {
-  url: ''  // like https://happy-otter-123.convex.cloud
+  url: 'https://shiny-starling-104.convex.cloud'
 };
