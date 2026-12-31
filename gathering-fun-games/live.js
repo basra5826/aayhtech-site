@@ -11,13 +11,22 @@ window.liveRooms = () => {
   let key;
   try { key = sessionStorage.getItem('fg-key'); if (!key) sessionStorage.setItem('fg-key', key = rand()); } catch { key = key || rand(); }
 
-  const join = room => new Promise((resolve, reject) => {
+  const late = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 10000))]);
+  // The server picks a free 3-digit number. tok marks this party, so an old link never opens a newer one.
+  const open = tok => late(client.mutation(api.open, {tok}));
+  const join = async (code, tok) => {
+    const room = 'family-' + code;
+    if (!await late(client.query(api.has, tok ? {room, tok} : {room}))) throw new Error('none');
+    return enter(room, tok);
+  };
+  const enter = (room, tok) => new Promise((resolve, reject) => {
     const id = rand(), who = {room, peer: id, key};
+    let over = null;
     let mine = {}, others = [], handlers = [], queued = false, open = true, ready = false;
     const peer = (p, d) => ({peer: p, sameTab: p === id, presence: d});
     const peers = () => [peer(id, mine), ...others];
     const fire = () => handlers.forEach(h => h({peers: peers()}));
-    const push = () => client.mutation(api.set, {...who, data: JSON.stringify(mine)});
+    const push = () => client.mutation(api.set, {...who, data: JSON.stringify(mine), ...(tok ? {tok} : {})}).then(ok => { if (ok === false && open) over?.(); });
     const tell = () => {
       if (queued) return;
       queued = true;
@@ -48,12 +57,13 @@ window.liveRooms = () => {
           mine = JSON.parse(JSON.stringify(mine));
           tell(); setTimeout(fire);
         },
-        onPeers: h => { handlers.push(h); setTimeout(fire); },
+        onPeers: (h, end) => { handlers.push(h); over = end; setTimeout(fire); },
+        party: t => { tok = t; },
         leave: async () => { await close(); }
       });
     }, () => { if (!ready) { close(); reject(new Error('unavailable')); } });
     document.addEventListener('visibilitychange', wake);
     addEventListener('pagehide', bye);
   });
-  return {join};
+  return {open, join};
 };
