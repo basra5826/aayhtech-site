@@ -2,5 +2,17 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "buildCommand": "sh family-game-server/deploy.sh",
-  "outputDirectory": "."
+  "outputDirectory": ".",
+  "redirects": [
+    {
+      "source": "/family-game",
+      "destination": "/gathering-fun-games",
+      "permanent": true
+    },
+    {
+      "source": "/family-game/:path*",
+      "destination": "/gathering-fun-games/:path*",
+      "permanent": true
+    }
+  ]
 }
