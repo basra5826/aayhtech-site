@@ -67,7 +67,7 @@ const fall = () => { const cv = $('fx'), x = cv.getContext('2d'); x.clearRect(0,
 
 /* ---------- state ---------- */
 let mode = 'home', G = null, R = null, lobby = null, code = '', host = false, players = [], known = {}, t0 = 0, phaseKey = '', viewKey = '', wireKey = '', claimAt = 0, lookAt = 0, busy = false, notice = '', loc = {}, sentAt = 0, seenR = {}, lastTick = -1;
-let sel = 'mix', len = 1, ask = null, wantG = '';
+let sel = 'mix', len = 1, ask = null, wantG = '', rk = '', joinC = null;
 let me = {pid: rid(), name: '', c: rnd(8), h: rnd(6), a: null, d: null, s: '', r: null};
 const pref = store(LS, 'bb-me'); if (pref && typeof pref === 'object') { me.name = pref.name ? cleanName(pref.name) : ''; }
 const keep = () => store(LS, 'bb-me', {name: me.name});
@@ -76,9 +76,9 @@ const MIN = {mix: 1, quick: 1, who: 3, rather: 2, odd: 3, fib: 2, doodle: 2, fas
 const GROUPS = [['mix', 'odd', 'fib', 'who', 'doodle', 'word', 'quick', 'rather'], ['match', 'eye', 'memory', 'fast'], ['tug', 'duel', 'say']], ORDER = GROUPS.flat();
 // Games where the score climbs live until the clock runs out.
 const isTeam = g => GROUPS[2].includes(g), GRID = ['match', 'eye', 'memory'], tapping = () => kind() === 'tug' || kind() === 'fast' && rd().k === 'tap', climbing = () => tapping() || GRID.includes(kind()) || kind() === 'say';
-const fresh = () => ({v: 3, id: rid(), rev: 1, phase: 'room', list: [], step: 0, rd: {}, gp: {}, gain: {}, pts: {}, ros: [], dr: {}, tm: {}, ts: [0, 0], title: ''});
+const fresh = () => ({v: 4, rk, id: rid(), rev: 1, phase: 'room', list: [], step: 0, rd: {}, gp: {}, gain: {}, pts: {}, ros: [], dr: {}, tm: {}, ts: [0, 0], title: ''});
 const isObj = o => o && typeof o === 'object' && !Array.isArray(o);
-const okGame = g => isObj(g) && g.v === 3 && typeof g.id === 'string' && Number.isFinite(g.rev) && Array.isArray(g.list) && g.list.length <= 30 && g.list.every(x => Object.hasOwn(STAGES, x)) && ['rd', 'gp', 'gain', 'pts', 'dr', 'tm'].every(k => isObj(g[k])) && Array.isArray(g.ts) && Array.isArray(g.ros) && g.ros.length <= 24 && g.ros.every(p => Array.isArray(p) && typeof p[0] === 'string')
+const okGame = g => isObj(g) && g.v === 4 && typeof g.rk === 'string' && typeof g.id === 'string' && Number.isFinite(g.rev) && Array.isArray(g.list) && g.list.length <= 30 && g.list.every(x => Object.hasOwn(STAGES, x)) && ['rd', 'gp', 'gain', 'pts', 'dr', 'tm'].every(k => isObj(g[k])) && Array.isArray(g.ts) && Array.isArray(g.ros) && g.ros.length <= 24 && g.ros.every(p => Array.isArray(p) && typeof p[0] === 'string')
   && (g.phase === 'room' || Number.isInteger(g.step) && g.step >= 0 && g.step < g.list.length && [...STAGES[g.list[g.step]], 'intro', 'reveal', 'end'].includes(g.phase));
 const kind = () => G.list[G.step], rd = () => G.rd;
 const el = () => (now() - t0) / 1000;
@@ -92,7 +92,7 @@ const mine = () => ans(me);
 const roster = () => here().slice(0, 20).map(p => [p.pid, p.name, p.c, p.h]);
 const rank = (by, list = players) => list.map(p => ({p, s: num(by[p.pid])})).sort((a, b) => b.s - a.s);
 const side = pid => G.tm[pid] === 1 ? 1 : 0, squad = t => players.filter(p => G.tm[p.pid] === t);
-const save = () => mode === 'net' && store(SS, 'bb-s', {code, pid: me.pid, g: G, a: me.a, v: 3});
+const save = () => mode === 'net' && store(SS, 'bb-s', {code, pid: me.pid, g: G, a: me.a, v: 4});
 
 /* ---------- live room ---------- */
 const send = p => R?.presence(p).catch(() => {});
@@ -100,9 +100,10 @@ const pub = ch => { G = {...G, ...ch, rev: G.rev + 1}; host = true; send({g: G})
 const sync = () => { if (!R) return; const ps = R.peers(); let best = null, bp = null; const seen = {};
   for (const p of ps) { const d = p.presence;
     if (typeof d.pid === 'string') { const pid = d.pid.slice(0, 12); seen[pid] = {pid, name: cleanName(d.name), c: COL[d.c] ? d.c : 0, h: Number.isInteger(d.h) ? d.h : 0, a: d.a, d: d.d, s: d.s, r: d.r, here: true}; }
-    const g = p.sameTab && host ? G : d.g; if (okGame(g) && (!best || g.rev > best.rev || g.rev === best.rev && p.peer < bp.peer)) { best = g; bp = p; } }
+    const g = p.sameTab && host ? G : d.g; if (okGame(g) && (!rk || g.rk === rk) && (!best || g.rev > best.rev || g.rev === best.rev && p.peer < bp.peer)) { best = g; bp = p; } }
   for (const k in known) known[k].here = false; Object.assign(known, seen); known[me.pid] = {...me, here: true};
   const twins = Object.values(seen).filter(p => p.pid !== me.pid); if (twins.some(p => p.c === me.c && p.pid < me.pid)) { const free = range(8).filter(c => !twins.some(p => p.c === c)); if (free.length) { me.c = free[rnd(free.length)]; known[me.pid] = {...me, here: true}; send({c: me.c}); } }
+  if (best && !rk) { rk = best.rk; R.party(rk); }
   if (best && (!G || best.rev >= G.rev)) { claimAt = 0; lookAt = 0; const own = bp.sameTab; if (host && !own) send({g: null}); host = own; G = best; }
   else if (!best && G && !host && !claimAt) claimAt = Date.now() + 2500 + place() * 1500;
   for (const p of Object.values(known)) { const n = isObj(p.r) ? num(p.r.n) : 0; if (p.here && seenR[p.pid] !== undefined && n > seenR[p.pid]) bubble(p.pid, p.r.e); seenR[p.pid] = n; }
@@ -118,15 +119,16 @@ const entered = () => { const g = num(G.gain[me.pid]);
   if (G.phase !== 'room' && me.s) { me.s = ''; send({s: null}); }
   scrollTo({top: 0}); };
 const say = m => { notice = m || ''; viewKey = ''; render(); };
-const enter = async (c, g, saved) => { if (busy || !lobby) return; busy = true; notice = ''; ask = null;
-  try { const r = await lobby.join('family-' + c.toLowerCase()); R = r; code = c; mode = 'net'; known = {}; seenR = {}; G = null; host = false; claimAt = 0; phaseKey = ''; lookAt = Date.now() + 6000;
+const enter = async (c, tok, saved) => { if (busy || !lobby) return; busy = true; notice = ''; ask = null; rk = tok || ''; let g = null;
+  try { if (!c) { rk = rid(); g = {...fresh(), hp: me.pid}; c = await lobby.open(rk); if (!c) throw new Error('full'); }
+    const r = await lobby.join(c, rk); R = r; code = c; mode = 'net'; known = {}; seenR = {}; G = null; host = false; claimAt = 0; phaseKey = ''; lookAt = Date.now() + 6000;
     me.a = saved?.a || null; me.d = null; me.s = ''; me.r = null; if (saved) me.pid = saved.pid; known[me.pid] = {...me, here: true};
     await r.presence({pid: me.pid, name: me.name, c: me.c, h: me.h, a: me.a, g: g || null});
     if (g) { G = g; host = true; lookAt = 0; } else if (saved && okGame(saved.g)) { G = saved.g; lookAt = 0; claimAt = Date.now() + 4000; }
-    r.onPeers(sync, () => quit(T.ended(code))); try { history.replaceState(null, '', '#play-' + c.toLowerCase()); } catch {}
-    sync(); } catch { mode = 'home'; R = null; notice = T.noNet; }
+    r.onPeers(sync, () => quit(T.noRoom(code))); try { history.replaceState(null, '', '#play-' + c); } catch {}
+    sync(); } catch (e) { mode = 'home'; R = null; if (e.message === 'none') { notice = T.noRoom(c); invitedCode = ''; if ($('code')) $('code').value = ''; try { history.replaceState(null, '', location.pathname); } catch {} } else notice = T.noNet; }
   busy = false; viewKey = ''; render(); if (g && G && wantG) { const w = wantG; wantG = ''; choose(w); } };
-const quit = m => { const r = R; R = null; r?.leave().catch(() => {}); mode = 'home'; G = null; host = false; players = []; known = {}; phaseKey = ''; me.pid = rid(); store(SS, 'bb-s', null); try { history.replaceState(null, '', location.pathname); } catch {} say(m); };
+const quit = m => { const r = R; R = null; r?.leave().catch(() => {}); mode = 'home'; G = null; host = false; players = []; known = {}; phaseKey = ''; me.pid = rid(); invitedCode = ''; store(SS, 'bb-s', null); try { history.replaceState(null, '', location.pathname); } catch {} say(m); };
 
 /* ---------- running a game (host) ---------- */
 const pick = (name, n) => { const k = 'fg-used', all = store(LS, k) || {}, used = Array.isArray(all[name]) ? all[name] : []; let free = range(n).filter(i => !used.includes(i)); if (!free.length) free = range(n); const i = free[rnd(free.length)]; all[name] = [i, ...used].slice(0, Math.floor(n * .75)); store(LS, k, all); return i; };
@@ -295,13 +297,21 @@ const group = i => `<section class="grp"><h2>${T.grp[i]}</h2><div class="games">
 const SITE = 'https://www.aayhtech.com', MAIL = 'info@aayhtech.com', TEL = '+14237606098';
 const ad = small => small ? `<a class="adline" href="${SITE}" target="_blank" rel="noopener"><img src="/logo-dark.svg" alt="AAYHtech"><span><b>${T.ad.by}</b>${T.ad.by2}</span></a>`
   : `<section class="aayh"><img src="/logo-dark.svg" alt="AAYHtech"><h2>${T.ad.h}</h2><p>${T.ad.p}</p><ul>${T.ad.l.map(([a, b]) => `<li><b>${a}</b>${b}</li>`).join('')}</ul><div class="row"><a class="btn" href="mailto:${MAIL}">${T.ad.email}</a><a class="btn alt" href="sms:${TEL}">${T.ad.text}</a><a class="btn alt" href="${SITE}">${T.ad.site}</a></div><p class="cont"><a href="mailto:${MAIL}">${MAIL}</a><a href="tel:${TEL}" dir="ltr">(423) 760-6098</a><a href="${SITE}">aayhtech.com</a></p></section>`;
+// Three phones, one party.
+const phone = (x, y, r, bg, inner) => `<g transform="translate(${x} ${y}) rotate(${r} 85 170)"><rect width="170" height="340" rx="34" fill="#0a0e14"/><rect x="8" y="8" width="154" height="324" rx="27" fill="${bg}"/><rect x="62" y="17" width="46" height="9" rx="4.5" fill="#0a0e14"/>${inner}</g>`;
+const scene = () => { const M = ['#ff8fc0', '#36c5f0', '#ffd02e', '#c9f24b', '#ff5b2e'], g = '0123 1402 4444 2310 3021 0142'.split(' ');
+  return `<svg class="phones" viewBox="-14 0 468 400" aria-hidden="true">${phone(18, 62, -11, '#2a1266', g.map((l, y) => [...l].map((c, x) => sh(1, 20 + x * 33, 58 + y * 33, l === '4444' ? 31 : 27, M[c])).join('')).join('') + '<rect x="20" y="38" width="128" height="7" rx="3.5" fill="#4b2f92"/><rect x="20" y="38" width="86" height="7" rx="3.5" fill="#fff"/>')}
+  ${phone(252, 62, 11, '#ffd02e', '<circle cx="85" cy="112" r="50" fill="#0a0e14"/><path d="M85 82v30l20 14" fill="none" stroke="#ffd02e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>' + [0, 1, 2].map(i => `<rect x="20" y="${184 + i * 44}" width="130" height="36" rx="14" fill="${i === 1 ? '#0a7d4b' : '#fff'}"/><rect x="34" y="${199 + i * 44}" width="${[70, 88, 54][i]}" height="7" rx="3.5" fill="${i === 1 ? '#fff' : '#d9d4c2'}"/>`).join(''))}
+  ${phone(135, 22, 0, '#fff', [[62, 46, 3, '#ff5b2e', 78, 150, 40], [20, 72, 2, '#6b2cf5', 38, 196, 40], [110, 96, 0, '#0f7a5f', 38, 218, 40]].map(([x, y, i, f, z], k) => sh(i, k ? x : 58, k ? y + 58 : 52, k ? 38 : 54, f)).join('') + '<rect x="16" y="178" width="44" height="154" fill="#6b2cf5"/><rect x="63" y="120" width="44" height="212" fill="#ff5b2e"/><rect x="110" y="204" width="44" height="128" fill="#0f7a5f"/>' + [[38, 214, 2], [85, 158, 1], [132, 240, 3]].map(([x, y, n]) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="28" font-weight="800" fill="${n === 1 ? '#0a0e14' : '#fff'}">${n}</text>`).join(''))}</svg>`; };
 const forf = n => `<div class="say"><h2>${esc(T.forfeit(n))}</h2><p>${esc(C.FORFEIT[Math.floor(rng(G.id + 'f')() * C.FORFEIT.length)][li()][0])}</p></div>`;
 const VIEW = {
   home() { const w = invitedCode && !notice ? T.invited(invitedCode) : notice, off = lobby ? '' : 'disabled';
-    return `<section class="hero"><h1>${T.title}</h1><p>${T.tag}</p></section>${w ? `<p class="msg" role="status">${esc(w)}</p>` : ''}
-    <section class="card start"><div><label for="name">${T.name}</label><input id="name" maxlength="14" autocomplete="off" placeholder="${T.ph}" value="${esc(me.name)}"></div>${invitedCode ? '' : `<button id="host" class="go" ${off}>${T.host}</button>`}<div><label for="code">${T.or}</label><div class="joinrow"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${T.code}" value="${esc(invitedCode)}"><button id="join" class="${invitedCode ? 'go' : ''}" ${off}>${T.join}</button></div></div>${invitedCode ? `<button id="host" class="quiet" ${off}>${T.host}</button>` : ''}</section>
+    return `<section class="hero"><div class="lead"><h1>${T.title}</h1><p${w && invitedCode ? ' role="status"' : ''}>${invitedCode ? esc(w) : T.tag}</p>
+    ${invitedCode ? `<div class="join1"><label for="name">${T.name}</label><input id="name" maxlength="14" autocomplete="off" placeholder="${T.ph}" value="${esc(me.name)}"><button id="join" class="cta" ${off}>${T.joinX(esc(invitedCode))}</button><button id="host" class="quiet" ${off}>${T.host}</button></div>`
+    : `<button id="host" class="cta" ${off}>${T.host}</button><div class="codeline"><label for="code">${T.or}</label><div class="joinrow"><div class="pin"><i></i><i></i><i></i><input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" aria-label="${T.code}"></div><button id="join" ${off}>${T.join}</button></div></div>`}
+    ${w && !invitedCode ? `<p class="msg" role="status">${esc(w)}</p>` : ''}${me.name && !invitedCode ? `<p class="as">${T.as(`<b>${esc(iso(me.name))}</b>`)} <button data-do="rename">${T.change}</button></p>` : ''}</div>${scene()}</section>
     ${group(0)}${ad()}${group(1)}${group(2)}
-    <section class="faq"><h2>${T.faqT}</h2>${T.faq.map(([q, a]) => `<div><h3>${q}</h3><p>${a}</p></div>`).join('')}</section><p class="foot">${T.free}</p>${ask ? `<div class="veil"><form id="askf" class="card" role="dialog" aria-modal="true" aria-labelledby="askt"><h2 id="askt">${T.askT}</h2><p>${T.askP}</p><input id="askn" maxlength="14" autocomplete="off" aria-label="${T.name}" placeholder="${T.ph}"><button class="go">${ask === 'host' ? T.host : ask === 'join' ? T.join : T.playX(T.g[ask][0])}</button><button type="button" class="quiet" data-do="noask">${T.close}</button></form></div>` : ''}`; },
+    <section class="faq"><h2>${T.faqT}</h2>${T.faq.map(([q, a]) => `<div><h3>${q}</h3><p>${a}</p></div>`).join('')}</section><p class="foot">${T.free}</p>${ask ? `<div class="veil"><form id="askf" class="card" role="dialog" aria-modal="true" aria-labelledby="askt"><h2 id="askt">${T.askT}</h2><p>${T.askP}</p><input id="askn" maxlength="14" autocomplete="off" aria-label="${T.name}" placeholder="${T.ph}"><button class="go">${ask === 'host' ? T.host : ask === 'join' ? T.join : ask === 'name' ? T.save : T.playX(T.g[ask][0])}</button><button type="button" class="quiet" data-do="noask">${T.close}</button></form></div>` : ''}`; },
   room() { const h = Object.values(known).find(p => p.pid === G.hp), pts = Object.keys(G.pts).length;
     return `<section class="card room"><div class="qr">${qr()}</div><div><b>${T.code}</b><div class="codebig">${esc(code)}</div><p>${T.scan}</p></div><div class="row">${navigator.share ? `<button data-do="send" class="go">${T.send}</button>` : ''}<button data-do="copy">${T.copy}</button></div></section>
     ${pts ? `<section class="card"><h2>${T.night}</h2>${board(G.pts)}</section>` : ''}
@@ -315,8 +325,8 @@ const VIEW = {
     return `<section class="stage"><h1 class="won">${isTeam(G.title) ? G.ts[0] === G.ts[1] ? T.teamTie : T.teamWin(tname(G.ts[0] > G.ts[1] ? 0 : 1)) : r.length === 1 ? T.soloEnd(best) : w.length > 1 ? T.winTie(names) : T.win(names)}</h1>${isTeam(G.title) ? tally2() : `<div class="pod">${pod}</div>`}</section><section class="card fin">${board(G.gp)}</section><section class="stage">${isTeam(G.title) ? G.ts[0] === G.ts[1] ? '' : forf(tname(G.ts[0] < G.ts[1] ? 0 : 1)) : r.length > 1 && last && last.s < best ? forf(iso(last.p.name)) : ''}${host ? `<div class="row"><button class="go" data-do="again">${T.again}</button><button data-do="room">${T.pick}</button></div>` : `<p><b>${T.hostPicks}</b></p>`}<button data-do="share">${T.share}</button>${ad(1)}</section>`; }
 };
 let qrFor = '', qrSvg = '', shownScr = '';
-const link = () => location.origin + BASE + '#play-' + code.toLowerCase();
-const qr = () => { if (qrFor !== code) { try { const q = qrcode(0, 'M'); q.addData(link()); q.make(); qrSvg = q.createSvgTag({cellSize: 4, margin: 8, scalable: true}); qrFor = code; } catch { qrSvg = ''; } } return qrSvg; };
+const link = () => location.origin + BASE + '#play-' + code + (rk ? '-' + rk : '');
+const qr = () => { if (qrFor !== link()) { try { const q = qrcode(0, 'M'); q.addData(link()); q.make(); qrSvg = q.createSvgTag({cellSize: 4, margin: 8, scalable: true}); qrFor = link(); } catch { qrSvg = ''; } } return qrSvg; };
 const drawWire = () => { let h; if (mode === 'home') h = '';
   else { const lead = G ? Math.max(0, ...Object.values(G.pts).map(num)) : 0, live = G && !['room', 'intro', 'end'].includes(G.phase);
     h = players.map(p => { let m = ''; if (live) { if (G.phase === 'reveal') m = num(G.gain[p.pid]) > 0 ? 'hop' : 'flip'; else if (ans(p) && !climbing()) m = 'lock'; }
@@ -331,7 +341,7 @@ const render = () => { const home = mode === 'home', live = !home && G && G.phas
   if (h !== viewKey) { viewKey = h; const f = document.activeElement, id = f?.id, dat = f?.closest?.('#app') && Object.entries(f.dataset || {})[0], keepV = ['lie', 'name', 'code', 'wguess', 'askn'].map(i => [i, $(i)?.value]);
     const scr = mode + (G ? key() : ''); $('app').classList.toggle('in', scr !== shownScr); shownScr = scr; $('app').innerHTML = h; for (const [i, v] of keepV) if (v !== undefined && $(i) && (i !== 'code' || v)) $(i).value = v; const t = id && $(id) || dat && $('app').querySelector(`[data-${dat[0]}="${CSS.escape(dat[1])}"]`); t?.focus({preventScroll: true}); }
   if (ask && !$('askf')?.contains(document.activeElement)) $('askn')?.focus();
-  mountGrid(); paint(); };
+  pins(); mountGrid(); paint(); };
 let toastT; const toast = m => { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 4200); };
 
 /* ---------- the clock ---------- */
@@ -362,14 +372,18 @@ setInterval(() => { const n = Date.now(); if (mode !== 'net') return;
 }, 60);
 
 /* ---------- controls ---------- */
-let invitedCode = ''; const readHash = () => { const m = location.hash.match(/^#play-([a-z]{4})$/); if (m) invitedCode = m[1].toUpperCase(); };
-const named = why => { const v = ($('name')?.value || '').trim(); me.name = v ? cleanName(v) : ''; if (!me.name) { ask = why; viewKey = ''; render(); return false; } keep(); return true; };
-const open = () => enter(range(4).map(() => 'BCDFGHJKLMNPRSTVWXZ'[rnd(19)]).join(''), {...fresh(), hp: me.pid});
+let invitedCode = '', invitedTok = ''; const readHash = () => { const m = location.hash.match(/^#play-([1-9]\d\d)(?:-([a-z0-9]{4,12}))?$/); if (m) { invitedCode = m[1]; invitedTok = m[2] || ''; } };
+const named = why => { if ($('name')) { const v = $('name').value.trim(); me.name = v ? cleanName(v) : ''; } if (!me.name) { ask = why; viewKey = ''; render(); return false; } keep(); return true; };
+const open = () => enter(); const accept = () => { joinC = [invitedCode, invitedTok]; if (named('join')) enter(...joinC); };
+// Arabic keyboards type their own digits.
+const digits = s => s.replace(/[٠-٩]/g, d => d.charCodeAt() - 1632).replace(/[۰-۹]/g, d => d.charCodeAt() - 1776).replace(/\D/g, '').slice(0, 3);
+const pins = () => { const f = $('code'); if (f) [...f.parentNode.querySelectorAll('i')].forEach((n, i) => { n.textContent = f.value[i] || ''; n.className = i === Math.min(f.value.length, 2) ? 'at' : ''; }); };
 // Pressing a game starts it. With too few players the room opens and says how many are needed.
 const choose = g => { sel = g; if (here().length < MIN[g]) toast(T.needMore(T.g[g][0], MIN[g])); else launch(); };
-const joinIt = () => { const c = ($('code')?.value || '').trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(c)) return say(T.badCode); invitedCode = c; if (!named('join')) return; if (/^[A-Z]{4}$/.test(c)) enter(c); else say(T.badCode); };
+const joinIt = () => { if (invitedCode) return accept(); const c = digits($('code')?.value || ''); if (!/^[1-9]\d\d$/.test(c)) { say(T.badCode); return $('code')?.focus(); } joinC = [c, '']; if (named('join')) enter(...joinC); };
 const copy = (b, t) => navigator.clipboard.writeText(t).then(() => { const o = b.textContent; b.textContent = T.copied; setTimeout(() => { b.textContent = o; }, 1600); }, () => { b.textContent = code; });
 const DO = {
+  rename: () => { ask = 'name'; viewKey = ''; render(); $('askn').value = me.name; $('askn').select(); },
   noask: () => { ask = null; viewKey = ''; render(); }, next: () => host && advance(), again: () => { if (host) { sel = ORDER.includes(G.title) ? G.title : sel; here().length < MIN[sel] ? pub({phase: 'room', id: rid()}) : launch(); } }, room: () => host && pub({phase: 'room', id: rid(), list: [], step: 0, rd: {}, gain: {}}),
   send: () => navigator.share({title: T.title, text: T.msg(me.name, code), url: link()}).catch(() => {}), copy: b => copy(b, T.msg(me.name, code) + '\n' + link()),
   share: b => { const r = rank(G.gp), t = T.shareTxt(r.filter(x => x.s === r[0].s).map(x => x.p.name).join(T.and), T.g[G.title]?.[0] || T.title), u = location.origin + BASE; navigator.share ? navigator.share({text: t, url: u}).catch(() => {}) : copy(b, t + '\n' + u); },
@@ -377,16 +391,16 @@ const DO = {
 };
 $('app').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
   if (b.id === 'host') { if (named('host')) open(); return; } if (b.id === 'join') return joinIt();
-  if (d.g) { SFX.pop(); if (mode === 'home') { if (!lobby) return toast(T.soon); if (invitedCode) { if (named('join')) enter(invitedCode); return; } if (named(d.g)) { wantG = d.g; open(); } return; } if (host) choose(d.g); else { me.s = me.s === d.g ? '' : d.g; known[me.pid] = {...me, here: true}; send({s: me.s || null}); SFX.pop(); changed(); } return; }
+  if (d.g) { SFX.pop(); if (mode === 'home') { if (!lobby) return toast(T.soon); if (invitedCode) return accept(); if (named(d.g)) { wantG = d.g; open(); } return; } if (host) choose(d.g); else { me.s = me.s === d.g ? '' : d.g; known[me.pid] = {...me, here: true}; send({s: me.s || null}); SFX.pop(); changed(); } return; }
   if (d.len) { len = +d.len; return render(); } if (d.ink) { loc.ink = +d.ink; return render(); } if (d.do) return DO[d.do](b);
   if (d.say) { if (!running() || loc.off > now() || !SAY[rd().ws[loc.i || 0]]) return; loc.off = now() + 250; loc.i = (loc.i || 0) + 1; if (d.say === '1') { loc.n = (loc.n || 0) + 1; tune(659, 880); buzz(20); } else note(300, 0, .1); return answer(loc.n || 0, true, {i: loc.i}); }
   if (d.cell) { if (!e.detail) hitCell(+d.cell, b); return; }
   if ('tap' in d) { if (!e.detail) tapped(); return; } if (d.v) return answer(d.v); if (d.n) return answer(+d.n); });
 $('app').addEventListener('submit', e => { e.preventDefault();
-  if (e.target.id === 'askf') { const v = $('askn').value.trim(), why = ask; if (!v) return $('askn').focus(); me.name = cleanName(v); keep(); ask = null; if ($('name')) $('name').value = me.name; viewKey = ''; render(); if (why === 'join') enter(invitedCode); else { if (why !== 'host') wantG = why; open(); } return; }
+  if (e.target.id === 'askf') { const v = $('askn').value.trim(), why = ask; if (!v) return $('askn').focus(); me.name = cleanName(v); keep(); ask = null; if ($('name')) $('name').value = me.name; viewKey = ''; render(); if (why === 'name') return; if (why === 'join') enter(...joinC); else { if (why !== 'host') wantG = why; open(); } return; }
   if (e.target.id === 'wordf') { const f = $('wguess'), t = f.value.trim(); if (!t || mine()) return; if (C.TOPICS[rd().t].w[rd().w].some(x => normal(x) === normal(t))) { SFX.good(); return answer(1); } f.value = ''; $('wno').hidden = false; f.classList.remove('nope'); f.getBoundingClientRect(); f.classList.add('nope'); note(180, 0, .15); buzz(40); return; }
   const t = $('lie').value.trim().slice(0, 40); if (!t) return; if (C.FIB[rd().q].some(l => normal(l[1]) === normal(t))) { $('lieno').hidden = false; return; } answer(t); });
-$('app').addEventListener('input', e => { if (e.target.id === 'name') { me.name = e.target.value.trim(); keep(); } });
+$('app').addEventListener('input', e => { if (e.target.id === 'name') { me.name = e.target.value.trim(); keep(); } if (e.target.id === 'code') { const v = e.target.value = digits(e.target.value); pins(); if (v.length === 3) joinIt(); } });
 $('app').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'code') joinIt(); if (e.key === 'Enter' && e.target.id === 'name') $(invitedCode ? 'join' : 'host')?.click(); if (e.key === 'Escape' && ask) DO.noask(); });
 $('app').addEventListener('pointerdown', e => { if (e.target.closest('[data-tap]')) { e.preventDefault(); return tapped(); }
   const cell = e.target.closest('[data-cell]'); if (cell) { e.preventDefault(); return hitCell(+cell.dataset.cell, cell); }
@@ -403,5 +417,5 @@ addEventListener('hashchange', () => { readHash(); if (mode === 'home') say('');
 // Keep the screen on during a game, where the phone allows it.
 let wake; const stayOn = () => { if (mode === 'net' && !document.hidden) navigator.wakeLock?.request('screen').then(w => { wake = w; }, () => {}); }; document.addEventListener('visibilitychange', stayOn); addEventListener('pointerup', () => { if (!wake || wake.released) stayOn(); });
 readHash(); try { lobby = window.liveRooms?.() || null; } catch { lobby = null; } if (!lobby) notice = T.soon; render();
-const s = store(SS, 'bb-s'); if (lobby && s && s.v === 3 && s.code && me.name && (!invitedCode || invitedCode === s.code)) enter(s.code, null, s);
+const s = store(SS, 'bb-s'); if (lobby && s && s.v === 4 && s.code && s.g?.rk && me.name && (!invitedCode || invitedCode === s.code && (!invitedTok || invitedTok === s.g.rk))) enter(s.code, s.g.rk, s);
 }

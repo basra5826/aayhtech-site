@@ -2,9 +2,9 @@
 window.WORDS = {
 en: {
  other:'عربي', dir:'ltr', leave:'Leave', on:'Sound on', off:'Sound off',
- title:'Gathering Fun Games', tag:'Fourteen live games for friends and family. One room, everyone on their own phone. Tap a game to start.',
- name:'Your name', ph:'Alex', host:'Start a room', join:'Join', code:'Room code', or:'Got a code?',
- needName:'Type your name first.', badCode:'A room code is 4 letters.', invited:c=>`You are invited to room ${c}. Type your name, then tap Join.`,
+ title:'Gathering Fun Games', tag:'Fourteen live games for friends and family. One room, everyone on their own phone.',
+ name:'Your name', ph:'Alex', host:'Start a room', join:'Join', code:'Room code', or:'Got a code?', joinX:c=>`Join room ${c}`, as:n=>`Playing as ${n}`, change:'Change', save:'Save',
+ needName:'Type your name first.', badCode:'A room code is 3 numbers.', invited:c=>`You are invited to room ${c}. Type your name to join.`,
  noRoom:c=>`No game is open with code ${c}. Check the code, or start your own room.`, noNet:'Could not reach the room. Check your internet and try again.', ended:c=>`The connection ended. Join again with code ${c}.`, soon:'Live rooms are not available right now.', finding:c=>`Finding room ${c}…`,
  invite:'Bring everyone in', scan:'Scan me, or send the link', send:'Send invitation', copy:'Copy invitation', copied:'Copied',
  msg:(n,c)=>`${n||'A friend'} invited you to Gathering Fun Games! Tap the link, type your name and join. Room code: ${c}`,
@@ -27,15 +27,15 @@ en: {
  matchP:'Swap two tiles to line up 3 or more of one color.', eyeP:'One tile is a different shade. Tap it!', memP:'Watch the lights, then repeat them.', level:n=>`Level ${n}`, points:n=>`${n} points`,
  wordP:x=>`Topic: ${x}`, wordPh:'Type your guess', wordGo:'Guess', wordNo:'Not that one. Try again!',
  ad:{h:'Software solutions', p:'We design and build apps, websites and AI tools for businesses, from the first idea to launch day. We made these games too.', l:[['Mobile apps','iPhone and Android'],['Websites and software','Fast, modern, built to grow'],['AI features','Chat, automation, image detection'],['Support and strategy','With you long after launch']], email:'Email us', text:'Text us', site:'Visit our website', by:'Made by AAYHtech', by2:'Need an app or a website? We build them.'},
- faqT:'How it works', faq:[['How do we play together?','One person taps a game and gets a 4-letter room code. Everyone else scans the QR code, taps the link or types the code. You can join even after a game has started.'],['Do we need an app or an account?','No. It runs in the browser on any phone, tablet or computer. Just type a name.'],['How many people can play?','From 1 to about 20. Most games are best with 3 to 10 people, in the same room or on a call.'],['Is it free?','Yes. All the games are free, in English and Arabic. You can mix both languages in one room.']],
+ faqT:'How it works', faq:[['How do we play together?','One person taps a game and gets a 3-number room code. Everyone else scans the QR code, taps the link or types the code. You can join even after a game has started.'],['Do we need an app or an account?','No. It runs in the browser on any phone, tablet or computer. Just type a name.'],['How many people can play?','From 1 to about 20. Most games are best with 3 to 10 people, in the same room or on a call.'],['Is it free?','Yes. All the games are free, in English and Arabic. You can mix both languages in one room.']],
  and:' and ',
  g:{mix:['Shuffle','A round from every game'],quick:['Quick Fire','Trivia. Fast answers score more'],who:['Most Likely To','Vote for the friend it fits'],rather:['Would You Rather','Think like the crowd'],odd:['The Outsider','One of you doesn’t know the word'],fib:['Bluff','Write a lie. Find the truth'],doodle:['Sketch','Draw it before time runs out'],fast:['Reflex','Tap, stop, react. Fastest hands win'],match:['Color Match','Line up 3 colors and make them disappear'],eye:['Sharp Eye','Spot the tile that is a different shade'],memory:['Light Memory','Repeat the lights. How far can you go?'],word:['Guess the Word','Letters appear one by one. Be first'],tug:['Tug of War','Two teams, one rope, fast fingers'],duel:['Team Trivia','Two teams, one winner'],say:['Describe It','Describe the word, your team guesses']}
 },
 ar: {
  other:'English', dir:'rtl', leave:'خروج', on:'الصوت شغال', off:'الصوت مغلق',
- title:'ألعاب التجمعات', tag:'14 لعبة مباشرة مع الأصدقاء والعائلة. غرفة وحدة، وكل واحد من جواله. اضغط على لعبة وابدأ.',
- name:'اسمك', ph:'مثلًا: سارة', host:'افتح غرفة', join:'ادخل', code:'رمز الغرفة', or:'عندك رمز؟',
- needName:'اكتب اسمك أول.', badCode:'رمز الغرفة 4 حروف إنجليزية.', invited:c=>`أنت مدعو للغرفة ${c}. اكتب اسمك واضغط ادخل.`,
+ title:'ألعاب التجمعات', tag:'14 لعبة مباشرة مع الأصدقاء والعائلة. غرفة وحدة، وكل واحد من جواله.',
+ name:'اسمك', ph:'مثلًا: سارة', host:'افتح غرفة', join:'ادخل', code:'رمز الغرفة', or:'عندك رمز؟', joinX:c=>`ادخل الغرفة ${c}`, as:n=>`تلعب باسم ${n}`, change:'تغيير', save:'حفظ',
+ needName:'اكتب اسمك أول.', badCode:'رمز الغرفة 3 أرقام.', invited:c=>`أنت مدعو للغرفة ${c}. اكتب اسمك وادخل.`,
  noRoom:c=>`ما في لعبة مفتوحة بالرمز ${c}. تأكد من الرمز أو افتح غرفتك.`, noNet:'ما قدرنا نوصل للغرفة. تأكد من الإنترنت وحاول مرة ثانية.', ended:c=>`انقطع الاتصال. ادخل مرة ثانية بالرمز ${c}.`, soon:'الغرف غير متاحة الآن.', finding:c=>`نبحث عن الغرفة ${c}…`,
  invite:'اجمع الكل', scan:'صوّر الرمز أو أرسل الرابط', send:'أرسل الدعوة', copy:'انسخ الدعوة', copied:'تم النسخ',
  msg:(n,c)=>`${n||'صديقك'} يدعوك إلى ألعاب التجمعات! اضغط الرابط واكتب اسمك وادخل. رمز الغرفة: ${c}`,
@@ -58,7 +58,7 @@ ar: {
  matchP:'بدّل مربعين حتى تجمع 3 أو أكثر من نفس اللون.', eyeP:'مربع واحد درجة لونه مختلفة. اضغط عليه!', memP:'راقب الأضواء ثم كررها.', level:n=>`المستوى ${n}`, points:n=>`${n} نقطة`,
  wordP:x=>`الموضوع: ${x}`, wordPh:'اكتب تخمينك', wordGo:'خمّن', wordNo:'مو هذي. حاول مرة ثانية!',
  ad:{h:'حلول برمجية', p:'نصمم ونطور التطبيقات والمواقع وأدوات الذكاء الاصطناعي للشركات، من أول فكرة حتى يوم الإطلاق. وهذه الألعاب من صنعنا أيضًا.', l:[['تطبيقات الجوال','آيفون وأندرويد'],['مواقع وبرامج','سريعة وحديثة وتكبر مع عملك'],['ميزات ذكاء اصطناعي','محادثة وأتمتة وتمييز الصور'],['دعم واستشارة','معك حتى بعد الإطلاق']], email:'راسلنا بالإيميل', text:'راسلنا برسالة', site:'زر موقعنا', by:'من صنع AAYHtech', by2:'تحتاج تطبيقًا أو موقعًا؟ نحن نبنيه لك.'},
- faqT:'كيف نلعب؟', faq:[['كيف نلعب مع بعض؟','شخص واحد يضغط على لعبة فيحصل على رمز من 4 حروف. الباقون يصورون رمز QR أو يضغطون الرابط أو يكتبون الرمز. تقدر تدخل حتى بعد ما تبدأ اللعبة.'],['هل نحتاج تطبيق أو حساب؟','لا. تشتغل من المتصفح على أي جوال أو تابلت أو كمبيوتر. اكتب اسمك فقط.'],['كم شخص يقدر يلعب؟','من شخص واحد إلى حوالي 20. أغلب الألعاب أحلى مع 3 إلى 10 أشخاص، بنفس المكان أو على مكالمة.'],['هل هي مجانية؟','نعم. كل الألعاب مجانية بالعربي والإنجليزي، وتقدرون تلعبون باللغتين بنفس الغرفة.']],
+ faqT:'كيف نلعب؟', faq:[['كيف نلعب مع بعض؟','شخص واحد يضغط على لعبة فيحصل على رمز من 3 أرقام. الباقون يصورون رمز QR أو يضغطون الرابط أو يكتبون الرمز. تقدر تدخل حتى بعد ما تبدأ اللعبة.'],['هل نحتاج تطبيق أو حساب؟','لا. تشتغل من المتصفح على أي جوال أو تابلت أو كمبيوتر. اكتب اسمك فقط.'],['كم شخص يقدر يلعب؟','من شخص واحد إلى حوالي 20. أغلب الألعاب أحلى مع 3 إلى 10 أشخاص، بنفس المكان أو على مكالمة.'],['هل هي مجانية؟','نعم. كل الألعاب مجانية بالعربي والإنجليزي، وتقدرون تلعبون باللغتين بنفس الغرفة.']],
  and:' و',
  g:{mix:['مشكّل','جولة من كل لعبة'],quick:['الجواب السريع','أسئلة، والأسرع يكسب أكثر'],who:['مين فينا؟','صوّت للي ينطبق عليه'],rather:['لو خيّروك','فكّر مثل الأغلبية'],odd:['الدخيل','واحد منكم ما يعرف الكلمة'],fib:['كذبة بيضا','ألّف كذبة واكشف الحقيقة'],doodle:['ارسمها','ارسمها قبل ما يخلص الوقت'],fast:['ردة فعل','اضغط، أوقف، تفاعل. الأسرع يفوز'],match:['طابق الألوان','اجمع 3 ألوان وخلّها تختفي'],eye:['عين الصقر','لاقي المربع المختلف'],memory:['ذاكرة الأضواء','كرر الأضواء. لوين توصل؟'],word:['خمّن الكلمة','الحروف تظهر واحد واحد. كن الأول'],tug:['شد الحبل','فريقان وحبل واحد وأصابع سريعة'],duel:['تحدي الفريقين','أسئلة، وفريق واحد يفوز'],say:['اوصفها','اوصف الكلمة وفريقك يخمّن']}
 }};
